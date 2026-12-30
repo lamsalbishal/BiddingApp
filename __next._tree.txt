@@ -1,0 +1,5 @@
+:HL["/BiddingApp/_next/static/chunks/3e7gk2_us7tdr.css","style"]
+:HL["/BiddingApp/_next/static/media/07443b4b6e5fb8d0-s.p.11bvk_b9f2jcg.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/BiddingApp/_next/static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+1:[["children",{"s":"__PAGE__","h":160}]]
+0:{"b":"Elhw6qsrQhdZOGDozzVnV","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
