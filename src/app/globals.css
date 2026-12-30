@@ -1,26 +1,42 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-noto-serif);
+  --color-gov-navy: #1e3a8a;
+  --color-gov-dark: #0f172a;
+  --color-gov-crimson: #991b1b;
+  --color-gov-gold: #b45309;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+.a4 {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 14mm 16mm 12mm;
+  font-family: var(--font-noto-serif), "Times New Roman", Georgia, serif;
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  body { background: #fff; }
+  .no-print { display: none !important; }
+  main { display: block !important; padding: 0 !important; max-width: none !important; }
+  #print-root { overflow: visible !important; padding: 0 !important; background: #fff !important; border-radius: 0 !important; }
+  .a4 { break-after: page; margin: 0 !important; }
+  #print-root > div:last-child .a4:last-child { break-after: auto; }
 }
