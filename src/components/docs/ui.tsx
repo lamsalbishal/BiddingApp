@@ -32,12 +32,12 @@ export function Row({ k, v }: { k: string; v?: string }) {
 
 /* eslint-disable @next/next/no-img-element */
 export function SigImg({ sig }: { sig?: string }) {
-  return sig ? <img src={sig} alt="signature" className="absolute bottom-0.5 left-1 max-h-[90%] max-w-[90%] object-contain" /> : null;
+  return sig ? <img src={sig} alt="signature" className="absolute bottom-0.5 left-1 max-h-[22mm] max-w-[48mm] object-contain" /> : null;
 }
 
 export function StampImg({ stamp }: { stamp?: string }) {
   return stamp ? (
-    <img src={stamp} alt="company stamp" className="pointer-events-none absolute -bottom-3 left-[55%] max-h-[26mm] max-w-[26mm] object-contain opacity-90 mix-blend-multiply" />
+    <img src={stamp} alt="company stamp" className="pointer-events-none absolute -bottom-[5mm] left-[55%] h-[30mm] w-[30mm] object-contain opacity-90 mix-blend-multiply" />
   ) : null;
 }
 
