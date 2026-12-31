@@ -2,7 +2,7 @@
 import { Building2, Coins, FileText, Handshake, Layers, Plus, Trash2, UserRound } from "lucide-react";
 import { useBid } from "@/lib/store";
 import { Card, Field, Segmented } from "./fields";
-import { emptyAdjMat } from "@/lib/types";
+import { emptyAdjMat, emptyBoard } from "@/lib/types";
 import SignaturePad from "./SignaturePad";
 import StampUpload from "./StampUpload";
 
@@ -92,6 +92,26 @@ export function StepBidder() {
             <div className="sm:col-span-2">
               <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Company stamp of {f.name || "firm"}</span>
               <StampUpload value={f.stamp} onChange={(v) => s.setFirm(i, { stamp: v })} />
+            </div>
+            <div className="sm:col-span-2">
+              <div className="mb-1 flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Board members (sign the Power of Attorney, three per row)</span>
+                <button type="button" onClick={() => s.setFirm(i, { board: [...(f.board ?? []), emptyBoard()] })} className="flex items-center gap-1 text-xs font-medium text-gov-navy hover:underline"><Plus size={12} /> Add member</button>
+              </div>
+              {(f.board ?? []).length === 0 && <p className="text-xs text-slate-500">None added. Only the signatory signs.</p>}
+              <div className="space-y-3">
+                {(f.board ?? []).map((m) => {
+                  const um = (p: Partial<typeof m>) => s.setFirm(i, { board: (f.board ?? []).map((x) => (x.id === m.id ? { ...x, ...p } : x)) });
+                  return (
+                    <div key={m.id} className="grid gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-2">
+                      <Field label="Name" value={m.name} onChange={(v) => um({ name: v })} />
+                      <Field label="Designation" value={m.designation} onChange={(v) => um({ designation: v })} />
+                      <div className="sm:col-span-2"><SignaturePad value={m.signature} onChange={(v) => um({ signature: v })} /></div>
+                      <button type="button" onClick={() => s.setFirm(i, { board: (f.board ?? []).filter((x) => x.id !== m.id) })} className="flex items-center gap-1 text-xs text-slate-500 hover:text-red-600 sm:col-span-2"><Trash2 size={13} /> Remove member</button>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </Card>

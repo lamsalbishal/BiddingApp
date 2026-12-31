@@ -120,7 +120,7 @@ export function buildPackage(s: BidState): EnvelopeDef[] {
       id: "env-1",
       title: "Envelope 1: Technical Bid",
       subtitle: "Must carry no price information (ITB 11.5)",
-      docs: [...poaDocs, ...proposal, ...eli, ...qualification],
+      docs: [{ id: "lotb", title: "Letter of Technical Bid" }, ...poaDocs, ...proposal, ...eli, ...qualification],
       attach: [
         { id: "a-sec", label: "Original bid security from the bank" },
         ...regDocs,
@@ -131,7 +131,7 @@ export function buildPackage(s: BidState): EnvelopeDef[] {
       id: "env-2",
       title: "Envelope 2: Price Bid",
       subtitle: "Opened only for technically responsive bidders",
-      docs: [{ id: "lotb", title: "Letter of Technical Bid" }, { id: "lopb", title: "Letter of Price Bid" }, ...adj],
+      docs: [{ id: "lopb", title: "Letter of Price Bid" }, ...adj],
       attach: [{ id: "b-boq", label: "Completed Bill of Quantities (BOQ)" }],
     },
   ];

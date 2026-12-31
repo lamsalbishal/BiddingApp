@@ -8,6 +8,7 @@ export interface Person {
   yearsWithEmployer: string; history: string;
   contact?: string; fax?: string; jobs?: Job[];
 }
+export interface Board { id: string; name: string; designation: string; signature?: string }
 export interface Job { id: string; from: string; to: string; desc: string }
 export interface Equip {
   id: string; type: string; owned: string; engaged: string; proposed: string;
@@ -54,6 +55,8 @@ export interface Firm {
   participation: Participation[];
   commitments: Commitment[];
   litigation: string; // empty = no pending litigation
+  /** board members who also sign the Power of Attorney */
+  board?: Board[];
   experience: Exp1[];
   similar: Exp2[];
 }
@@ -189,6 +192,7 @@ export const emptyPerson = (): Person => ({
   employerAddress: "", phone: "", email: "", jobTitle: "", yearsWithEmployer: "", history: "",
 });
 export const emptyEquip = (): Equip => ({ id: crypto.randomUUID(), type: "", owned: "", engaged: "", proposed: "", kind: "owned", source: "Owned" });
+export const emptyBoard = (): Board => ({ id: crypto.randomUUID(), name: "", designation: "Director", signature: "" });
 export const emptyJob = (): Job => ({ id: crypto.randomUUID(), from: "", to: "", desc: "" });
 export const emptyAdjMat = (): AdjMat => ({ id: crypto.randomUUID(), material: "", unit: "", base: "", source: "" });
 export const emptyExp1 = (): Exp1 => ({ id: crypto.randomUUID(), from: "", to: "", year: "", contract: "", role: "Contractor" });

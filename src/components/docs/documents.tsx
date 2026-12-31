@@ -1,6 +1,6 @@
 import { BidState, Firm } from "@/lib/types";
 import { bidderName, fmtDate, lead } from "@/lib/helpers";
-import { Blank, H, Page, Row, Sign, SigLine } from "./ui";
+import { Blank, H, Page, Row, Sign, SigImg, SigLine, StampImg } from "./ui";
 
 type P = { s: BidState };
 
@@ -24,10 +24,10 @@ const jvLetterhead = (s: BidState) => (
 );
 const head = (s: BidState) => (s.bidderType === "jv" ? jvLetterhead(s) : <Letterhead f={lead(s)} />);
 
-function Meta({ s }: P) {
+function Meta({ s, dateRight }: P & { dateRight?: boolean }) {
   return (
     <div className="mb-4 space-y-1">
-      <p>Date: <Blank v={fmtDate(s.bidDate)} /></p>
+      <p className={dateRight ? "text-right" : ""}>Date: <Blank v={fmtDate(s.bidDate)} /></p>
       <p>Name of the contract: <Blank v={s.contractName} w="w-80" /></p>
       <p>Invitation for Bid No.: <Blank v={s.ifbNo} w="w-72" /></p>
       <p className="pt-2">To: <Blank v={s.entity} w="w-80" /></p>
@@ -179,7 +179,7 @@ export function PowerOfAttorney({ s, i }: P & { i: number }) {
   return (
     <Page letterhead={<Letterhead f={f} />}>
       <H>Power of Attorney</H>
-      <Meta s={s} />
+      <Meta s={s} dateRight />
       <p className="mb-3 text-justify">
         As mentioned in the Memorandum of Articles of this Company, we, the Board of Directors, hereby delegate Power of Attorney to the Managing Director / Project Manager of this Company, <b>{f.signatory || "________"}</b> (hereby called the Authorized Representative), to do and execute all or any of the acts and things mentioned below in connection with the referenced Project.
       </p>
@@ -196,19 +196,24 @@ export function PowerOfAttorney({ s, i }: P & { i: number }) {
       <p className="mt-3">
         In witness whereof the company has executed this deed on <b>{fmtDate(s.bidDate) || "________"}</b> at its registered office. The specimen signature of <b>{f.signatory || "________"}</b> ({f.designation || "designation"}) is shown below.
       </p>
-      <div className="mt-8 grid grid-cols-2 gap-10">
-        <div>
-          <SigLine sig={f.signature} stamp={f.stamp} />
-          <p className="mt-1">Specimen signature</p>
-          <p className="font-semibold">{f.signatory}</p>
-          <p>{f.designation}</p>
-        </div>
-        <div>
-          <div className="h-16 border-b border-black" />
-          <p className="mt-1">Chairman / Director</p>
-          <p className="text-slate-500">(signature and company stamp)</p>
+      <div className="mt-10 flex justify-center">
+        <div className="w-64 text-center">
+          <div className="relative h-16 border-b border-dotted border-black"><SigImg sig={f.signature} /><StampImg stamp={f.stamp} /></div>
+          <p className="mt-1 font-semibold">{f.signatory}</p>
+          <p>({f.designation})</p>
         </div>
       </div>
+      {(f.board ?? []).length > 0 && (
+        <div className="mt-10 grid grid-cols-3 gap-x-6 gap-y-10">
+          {(f.board ?? []).map((m) => (
+            <div key={m.id} className="text-center">
+              <div className="relative h-14 border-b border-dotted border-black"><SigImg sig={m.signature} /></div>
+              <p className="mt-1 font-semibold">{m.name}</p>
+              <p>({m.designation})</p>
+            </div>
+          ))}
+        </div>
+      )}
       <p className="mt-6">For and on behalf of: <b>{f.name}</b></p>
     </Page>
   );
