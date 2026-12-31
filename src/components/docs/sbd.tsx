@@ -187,33 +187,57 @@ export function Exp2({ s, i, k, kind }: F & { k: number; kind: "a" | "b" }) {
   const f = s.firms[i];
   const c = f.similar[k];
   const total = f.similar.length;
+  const cell = "border border-black px-2 py-1.5 align-top";
+  const gray = { backgroundColor: "#d9d9d9" };
+  const legacy = !c.employerName && !c.employerAddress && !c.employerPhone && !c.employerEmail ? c.employer : "";
+  const lines = [c.employerName || legacy, c.employerAddress, c.employerPhone, "", c.employerEmail];
   return (
-    <Page letterhead={flh(s, i)}>
-      <H>{kind === "a" ? "Form EXP-2(a): Specific Construction Experience" : "Form EXP-2(b): Specific Construction Experience in Key Activities"}</H>
-      <p className="mb-2 italic">Fill up one (1) form per contract.</p>
-      <p className="mb-2">Bidder: <b>{f.name}</b>. Contract of similar size and nature, contract no. <b>{k + 1}</b> of <b>{total}</b>.</p>
-      <table className="w-full table-fixed border-collapse text-[12px]">
+    <Page>
+      <p className="mb-5 text-[15px] font-bold">{kind === "a" ? "Form EXP - 2(a): Specific Construction Experience" : "Form EXP - 2(b): Specific Construction Experience in Key Activities"}</p>
+      <p className="mb-1">Fill up one (1) form per contract.</p>
+      {s.bidderType === "jv" && <p className="mb-1 text-[11px]">Bidder: <b>{f.name}</b></p>}
+      <table className="w-full table-fixed border-collapse text-[13px] font-semibold">
+        <colgroup><col style={{ width: "49%" }} /><col style={{ width: "15%" }} /><col style={{ width: "18%" }} /><col style={{ width: "18%" }} /></colgroup>
         <tbody>
-          <tr><td className={td + " w-1/2"}>Contract identification</td><td className={td} colSpan={2}>{c.contractId}</td></tr>
-          <tr><td className={td}>Award date</td><td className={td} colSpan={2}>{c.awardDate}</td></tr>
-          <tr><td className={td}>Completion date</td><td className={td} colSpan={2}>{c.completionDate}</td></tr>
-          <tr><td className={td}>Role in contract</td><td className={td} colSpan={2}>{roles.map((r) => `${c.role === r ? "☑" : "☐"} ${r}`).join("   ")}</td></tr>
-          <tr><td className={td}>Total contract amount</td><td className={td} colSpan={2}>NRs. {money(num(c.amount)) || "………"}</td></tr>
+          <tr><td className={cell + " py-3 text-center"} colSpan={4} style={gray}>Contract of Similar Size and Nature</td></tr>
           <tr>
-            <td className={td + " font-semibold"} rowSpan={2}>If Partner in a JV or subcontractor, specify participation of total contract amount</td>
-            <td className={td + " font-semibold"}>Percent of Total</td>
-            <td className={td + " font-semibold"}>Amount</td>
+            <td className={cell}>Contract No. <span className="font-normal">{k + 1}</span> of <span className="font-normal">{total}</span></td>
+            <td className={cell} colSpan={3}>Contract Identification <span className="font-normal">{c.contractId && `: ${c.contractId}`}</span></td>
           </tr>
-          <tr><td className={td}>{c.sharePct && `${c.sharePct}%`}</td><td className={td}>{c.shareAmount}</td></tr>
-          <tr><td className={td}>Employer&apos;s Name, Address, Telephone/Fax Number, E-mail</td><td className={td + " whitespace-pre-line"} colSpan={2}>{c.employer}</td></tr>
-          <tr><td className={th + " text-left"} colSpan={3} style={{ backgroundColor: "#d9d9d9" }}>Description of the similarity in accordance with Criteria 2.4.2 (a) of Section III</td></tr>
+          <tr className="h-14">
+            <td className={cell}>Award Date</td>
+            <td className={cell + " font-normal"}>{c.awardDate}</td>
+            <td className={cell}>Completion Date</td>
+            <td className={cell + " font-normal"}>{c.completionDate}</td>
+          </tr>
+          <tr className="h-16">
+            <td className={cell}>Role in Contract</td>
+            {roles.map((r) => (
+              <td key={r} className={cell}><span className="font-normal">{c.role === r ? "☑" : "☐"}</span><br />{r}</td>
+            ))}
+          </tr>
+          <tr className="h-16">
+            <td className={cell}>Total Contract Amount</td>
+            <td className={cell}>NRS <span className="font-normal">{c.amount ? money(num(c.amount)) : "………"}</span></td>
+            <td className={cell}></td>
+            <td className={cell}></td>
+          </tr>
+          <tr className="h-16">
+            <td className={cell + " text-justify"}>If Partner in a JV or subcontractor, specify participation of total contract amount</td>
+            <td className={cell}>Percent of Total<br /><span className="font-normal">{c.sharePct && `${c.sharePct}%`}</span></td>
+            <td className={cell} colSpan={2}>Amount<br /><span className="font-normal">{c.shareAmount}</span></td>
+          </tr>
+          <tr>
+            <td className={cell + " leading-[2]"}>Employer&apos;s Name<br />Address<br />Telephone/Fax<br />Number<br />E-mail</td>
+            <td className={cell + " font-normal leading-[2]"} colSpan={3}>{lines.map((l, n) => <div key={n} className="min-h-[2em]">{l}</div>)}</td>
+          </tr>
+          <tr><td className={cell + " py-2"} colSpan={4} style={gray}>Description of the similarity in accordance with Criteria 2.4.2 (a) of Section III</td></tr>
           <tr className="h-24">
-            <td className={td + " whitespace-pre-line font-semibold italic"}>{kind === "a" ? c.similarReq : c.productionReq}</td>
-            <td className={td + " whitespace-pre-line"} colSpan={2}>{kind === "a" ? c.similarity : c.production}</td>
+            <td className={cell + " whitespace-pre-line italic leading-[1.8]"}>{kind === "a" ? c.similarReq : c.productionReq}</td>
+            <td className={cell + " whitespace-pre-line font-normal"} colSpan={3}>{kind === "a" ? c.similarity : c.production}</td>
           </tr>
         </tbody>
       </table>
-      <Sig s={s} i={i} />
     </Page>
   );
 }

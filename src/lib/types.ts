@@ -24,6 +24,7 @@ export interface Exp2 {
   sharePct: string; shareAmount: string; employer: string; similarity: string; production: string;
   /** Employer requirement shown in the left half of the description box */
   similarReq?: string; productionReq?: string;
+  employerName?: string; employerAddress?: string; employerPhone?: string; employerEmail?: string;
 }
 export interface AdjRow { code: string; desc: string; source: string; base: string; range: string; weight: string }
 export type BidderType = "single" | "jv";

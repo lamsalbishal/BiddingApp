@@ -212,7 +212,11 @@ export function StepContracts() {
                 <p className="text-xs font-semibold text-slate-700 sm:col-span-2">If partner in a JV or subcontractor, participation of total contract amount</p>
                 <Field label="Percent of Total (%)" value={r.sharePct} onChange={(v) => up({ sharePct: v })} />
                 <Field label="Amount" value={r.shareAmount} onChange={(v) => up({ shareAmount: v })} />
-                <Field className="sm:col-span-2" label="Employer name, address, phone, e-mail" value={r.employer} onChange={(v) => up({ employer: v })} />
+                <p className="text-xs font-semibold text-slate-700 sm:col-span-2">Employer&apos;s details</p>
+                <Field label="Employer's name" value={r.employerName ?? r.employer} onChange={(v) => up({ employerName: v })} />
+                <Field label="Address" value={r.employerAddress ?? ""} onChange={(v) => up({ employerAddress: v })} />
+                <Field label="Telephone / Fax number" value={r.employerPhone ?? ""} onChange={(v) => up({ employerPhone: v })} />
+                <Field label="E-mail" value={r.employerEmail ?? ""} onChange={(v) => up({ employerEmail: v })} />
                 <p className="text-xs font-semibold text-slate-700 sm:col-span-2">Description of the similarity in accordance with Criteria 2.4.2 (a) of Section III (EXP-2a)</p>
                 <Field label="Employer's requirement" value={r.similarReq ?? ""} onChange={(v) => up({ similarReq: v })} placeholder="e.g. Construction of Irrigation/River training work of at least 1 contract with value of at least 15.78 million" />
                 <Field label="Your contract's similarity" value={r.similarity} onChange={(v) => up({ similarity: v })} />
