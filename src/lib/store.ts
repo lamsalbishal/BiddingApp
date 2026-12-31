@@ -2,6 +2,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { isSecure } from "./secure-flag";
+import { linesToHtml } from "./rich";
 import { BidState, Commitment, defaultAdjust, defaultMobilization, emptyCommitment, emptyFirm, emptyParticipation, Firm, Participation } from "./types";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -31,6 +32,7 @@ const initial = (): BidState => ({
   adjustEnabled: false,
   adjust: defaultAdjust(),
   mobilization: [...defaultMobilization],
+  mobilizationHtml: linesToHtml(defaultMobilization),
   methodStatement: "",
   orgChart: "",
   checked: {},
@@ -42,6 +44,7 @@ export function mergeState(p: Partial<BidState> | null | undefined): BidState {
   if (!p) return base;
   const firms = (p.firms?.length ? p.firms : base.firms).map((f) => ({ ...emptyFirm(), ...f }));
   const out = { ...base, ...p, firms } as BidState;
+  if (p.mobilizationHtml === undefined && p.mobilization) out.mobilizationHtml = linesToHtml(p.mobilization);
   // the "with qualification" option was removed; fold old drafts into the no-qualification type
   if ((out.sbd as string) === "q") out.sbd = "nq";
   return out;
@@ -110,6 +113,7 @@ export const useBid = create<BidState & Actions>()(
           bidderType: s.bidderType,
           firms: s.firms,
           mobilization: s.mobilization,
+          mobilizationHtml: s.mobilizationHtml,
           methodStatement: s.methodStatement,
           orgChart: s.orgChart,
         })),

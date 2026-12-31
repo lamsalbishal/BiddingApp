@@ -122,6 +122,8 @@ export interface BidState {
   adjust: AdjRow[];
   adjustMaterials?: AdjMat[];
   mobilization: string[];
+  /** formatted mobilization schedule (HTML from the editor); falls back to `mobilization` */
+  mobilizationHtml?: string;
   methodStatement: string;
   orgChart: string;
   checked: Record<string, boolean>;

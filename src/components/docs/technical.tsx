@@ -3,6 +3,7 @@ import { avgTurnover, bidCapacity, commitmentsB, indexed, money, netWorth, num, 
 import { bidderName, fmtDate, lead } from "@/lib/helpers";
 import { Letterhead } from "./documents";
 import { H, Page, SigLine } from "./ui";
+import { cleanHtml, linesToHtml, toHtml } from "@/lib/rich";
 
 type P = { s: BidState };
 type F = P & { i: number };
@@ -310,9 +311,7 @@ export function Mobilization({ s }: P) {
     <Page letterhead={head(s, { ...f, name: bidderName(s) })}>
       <Dated s={s} />
       <H>Subject: Mobilization Schedule</H>
-      <ol className="list-decimal space-y-2 pl-6 text-justify">
-        {s.mobilization.filter((t) => t.trim()).map((t, k) => <li key={k}>{t}</li>)}
-      </ol>
+      <div className="rich-doc text-justify" dangerouslySetInnerHTML={{ __html: cleanHtml(s.mobilizationHtml ?? linesToHtml(s.mobilization)) }} />
       <p className="mt-4">So that we are able to finish the whole construction work within the completion date provided.</p>
       <div className="mt-8 space-y-1">
         <p>Name: <b>{f.signatory}</b></p>
@@ -344,14 +343,16 @@ export function SiteOrg({ s }: P) {
 
 export function Method({ s }: P) {
   const f = lead(s);
-  const paras = s.methodStatement.split(/\n{2,}/).filter((p) => p.trim());
+  const html = toHtml(s.methodStatement);
   return (
     <Page letterhead={head(s, { ...f, name: bidderName(s) })}>
       <Dated s={s} />
       <H>Method Statement</H>
-      <div className="space-y-3 text-justify">
-        {paras.length ? paras.map((p, k) => <p key={k} className="whitespace-pre-line">{p}</p>) : <p className="text-slate-400">Write the method statement in the Technical step.</p>}
-      </div>
+      {html.trim() ? (
+        <div className="rich-doc text-justify" dangerouslySetInnerHTML={{ __html: cleanHtml(html) }} />
+      ) : (
+        <p className="text-slate-400">Write the method statement in the Technical step.</p>
+      )}
       <div className="mt-8 space-y-1">
         <p>Name: <b>{f.signatory}</b></p>
         <p>In the capacity of: <b>{f.designation}</b></p>

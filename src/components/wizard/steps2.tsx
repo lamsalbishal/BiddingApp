@@ -6,6 +6,8 @@ import { useBid } from "@/lib/store";
 import { avgTurnover, money, netWorth, workingCapital } from "@/lib/fin";
 import { emptyEquip, emptyExp1, emptyExp2, emptyJob, emptyPerson, FinYear } from "@/lib/types";
 import { Card, Field } from "./fields";
+import RichText from "./RichText";
+import { linesToHtml, toHtml } from "@/lib/rich";
 
 function FirmTabs({ idx, setIdx }: { idx: number; setIdx: (i: number) => void }) {
   const firms = useBid((s) => s.firms);
@@ -321,8 +323,8 @@ export function StepTechnical() {
           </div>
         </Card>
       )}
-      <Card title="Mobilization schedule" sub="One step per line" icon={ClipboardList}>
-        <textarea rows={7} value={s.mobilization.join("\n")} onChange={(e) => s.set({ mobilization: e.target.value.split("\n") })} className="w-full rounded-lg border border-slate-300 p-3 text-sm outline-none focus:border-gov-navy focus:ring-2 focus:ring-gov-navy/20" />
+      <Card title="Mobilization schedule" sub="Use the numbered list button for steps" icon={ClipboardList}>
+        <RichText value={s.mobilizationHtml ?? linesToHtml(s.mobilization)} onChange={(html) => s.set({ mobilizationHtml: html })} />
       </Card>
       <Card title="Site organisation chart" sub="PNG or JPG image" icon={ImageUp}>
         {s.orgChart && (
@@ -337,8 +339,8 @@ export function StepTechnical() {
           {s.orgChart && <button onClick={() => s.set({ orgChart: "" })} className="text-slate-500 hover:text-red-600">Remove</button>}
         </div>
       </Card>
-      <Card title="Method statement" sub="Blank line starts a new paragraph" icon={ClipboardList}>
-        <textarea rows={14} value={s.methodStatement} onChange={(e) => s.set({ methodStatement: e.target.value })} placeholder={"General\nThe contract envisages ...\n\nSite clearance\n..."} className="w-full rounded-lg border border-slate-300 p-3 text-sm outline-none focus:border-gov-navy focus:ring-2 focus:ring-gov-navy/20" />
+      <Card title="Method statement" sub="Format headings, paragraphs and lists" icon={ClipboardList}>
+        <RichText value={toHtml(s.methodStatement)} onChange={(html) => s.set({ methodStatement: html })} />
       </Card>
     </div>
   );
