@@ -29,7 +29,6 @@ export function renderDoc(id: string, s: BidState) {
     return <B.Exp2 s={s} i={Number(f)} k={Number(k)} kind={id[4] as "a" | "b"} />;
   }
   if (id === "adj") return <B.PriceAdjust s={s} />;
-  if (id === "bsec") return <B.BidSecurity s={s} />;
   if (id === "fin4") return <T.Fin4 s={s} />;
   if (id === "fraud") return <T.FraudDeclaration s={s} />;
   if (id === "mobil") return <T.Mobilization s={s} />;

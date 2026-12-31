@@ -3,7 +3,7 @@ import { useState } from "react";
 import clsx from "clsx";
 import { Award, ClipboardList, HardHat, ImageUp, Landmark, Plus, Scale, Trash2, TrendingUp, Truck, Wallet } from "lucide-react";
 import { useBid } from "@/lib/store";
-import { avgTurnover, bidCapacity, commitmentsB, money, netWorth, workingCapital } from "@/lib/fin";
+import { avgTurnover, money, netWorth, workingCapital } from "@/lib/fin";
 import { emptyEquip, emptyExp1, emptyExp2, emptyJob, emptyPerson, FinYear } from "@/lib/types";
 import { Card, Field } from "./fields";
 
@@ -102,9 +102,6 @@ export function StepFinancial() {
         <p className="mt-3 text-xs text-slate-600">Working capital (latest year): <b>NRs. {money(workingCapital(f)) || "0"}</b></p>
       </Card>
 
-      <p className="rounded-lg bg-slate-100 p-3 text-xs text-slate-700">
-        FIN-4 bid capacity (this firm): <b>NRs. {money(bidCapacity(f)) || "0"} million</b> = 5 × A − B, with B from FIN-5 = {money(commitmentsB(f)) || "0"} million.
-      </p>
     </div>
   );
 }

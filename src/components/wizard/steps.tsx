@@ -20,7 +20,7 @@ export function StepTender() {
           ]}
         />
         <p className="mt-3 text-xs text-slate-500">
-          {s.sbd === "nq" && "One envelope: Letter of Bid, bid security, POA, declaration, ELI and LIT-1 forms."}
+          {s.sbd === "nq" && "One envelope: Letter of Bid, POA, declaration, ELI and LIT-1 forms."}
           {s.sbd === "2e" && "Envelope 1 (technical): all qualification forms. Envelope 2 (price): Letter of Price Bid."}
         </p>
       </Card>
@@ -32,8 +32,6 @@ export function StepTender() {
           <Field label="Bid date" type="date" value={s.bidDate} onChange={(v) => s.set({ bidDate: v })} hint="Printed on every form" />
           <Field className="sm:col-span-2" label="Contract name" value={s.contractName} onChange={(v) => s.set({ contractName: v })} placeholder="Upgrading of Kaure Jyamdu Tangting Road" />
           <Field label="Bid validity (days)" value={s.validityDays} onChange={(v) => s.set({ validityDays: v })} hint="See the BDS" />
-          <Field label="Bid security (NRs.)" value={s.bidSecurityAmount} onChange={(v) => s.set({ bidSecurityAmount: v })} hint="Amount in the BDS" />
-          <Field className="sm:col-span-2" label="Guarantee bank" value={s.bankName} onChange={(v) => s.set({ bankName: v })} placeholder="Bank name and branch" />
         </div>
       </Card>
     </div>

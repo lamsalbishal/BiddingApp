@@ -56,8 +56,8 @@ const common = {
 export function LetterOfTechnicalBid({ s }: P) {
   const rep = lead(s);
   return (
-    <>
     <Page letterhead={head(s)}>
+      <div className="text-[11px] leading-[1.3] [&_ol]:space-y-0.5 [&_.mt-8]:mt-4">
       <H>Letter of Technical Bid</H>
       <p className="mb-2 text-[11px] italic">The Bidder must accomplish the Letter of Technical Bid in its letter head clearly showing the Bidder&apos;s complete name and address.</p>
       <Meta s={s} />
@@ -72,12 +72,6 @@ export function LetterOfTechnicalBid({ s }: P) {
           ["f", "Our firm, its affiliates or subsidiaries, including any Subcontractors or Suppliers for any part of the contract, has not been declared ineligible by DP, under the Employer's country laws or official regulations or by an act of compliance with a decision of the United Nations Security Council."],
           ["g", <>{s.govOwned ? "[We are a government owned entity but meet the requirements of ITB 4.5]" : "[We are not a government owned entity]"}<sup>1</sup></>],
           ["h", "We declare that we, including any subcontractors or suppliers for any part of the contract, do not have any conflict of interest in accordance with ITB 4.3 and we have not been punished for an offense relating to the concerned profession or business."],
-        ]}
-      />
-    </Page>
-    <Page letterhead={head(s)}>
-      <Items
-        items={[
           ["i", "We declare that we are solely responsible for the authenticity of the documents submitted by us. The documents and information submitted by us are true and correct. If any document/information given is found to be concealed at a later date, we shall accept any legal actions by the Employer."],
           ["j", "We agree to permit the Employer/DP or its representative to inspect our accounts and records and other documents relating to the bid submission and to have them audited by auditors appointed by the Employer."],
           ["k", "If our Bid is accepted, we commit to mobilizing key equipment and personnel in accordance with the requirements set forth in Section VI (Works Requirement) and our technical proposal, or as otherwise agreed with the Employer."],
@@ -86,15 +80,15 @@ export function LetterOfTechnicalBid({ s }: P) {
       />
       <Sign sig={rep.signature} stamp={rep.stamp} name={rep.signatory} capacity={rep.designation + (s.bidderType === "jv" ? " (JV Representative)" : "")} on={bidderName(s)} />
       <p className="mt-4">Date: <Blank v={fmtDate(s.bidDate)} /></p>
-      <div className="mt-4 space-y-0.5 border-t border-black pt-1 text-[10px] leading-snug">
+      <div className="mt-2 space-y-0 border-t border-black pt-1 text-[9px] leading-tight">
         <p><sup>1</sup> Note: Use one of the two options as appropriate.</p>
         <p><sup>4</sup> Note: Following Procurement of Works contracts shall not be counted for this purpose:</p>
         <p>a) The works for which tender were invited or contracts accepted before 2078-12-03 B.S (March 17, 2022 A.D).</p>
         <p>b) The works for which tender have been invited and contracts accepted after 2078-12-03 B.S (March 17, 2022 A.D) but the work acceptance report has been approved according to Rule 117 of PPR.</p>
         <p>c) The works for which tenders were invited or contracts accepted under all types of foreign assistance.</p>
       </div>
+      </div>
     </Page>
-    </>
   );
 }
 

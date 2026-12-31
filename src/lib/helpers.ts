@@ -90,7 +90,6 @@ export function buildPackage(s: BidState): EnvelopeDef[] {
     : [];
 
   const adj: DocDef[] = s.adjustEnabled ? [{ id: "adj", title: "Table of Price Adjustment Data" }] : [];
-  const sec: DocDef[] = [{ id: "bsec", title: "Bid Security (bank guarantee format)" }];
 
   const regDocs = [
     { id: "a-reg", label: "Firm or company registration certificate" },
@@ -106,7 +105,7 @@ export function buildPackage(s: BidState): EnvelopeDef[] {
         id: "env-1",
         title: "Single Envelope",
         subtitle: s.sbd === "q" ? "NCB 1S1E with qualification" : "NCB 1S1E without qualification",
-        docs: [{ id: "lob", title: "Letter of Bid" }, ...adj, ...sec, ...poaDocs, ...proposal, ...eli, ...(full ? qualification : litigation)],
+        docs: [{ id: "lob", title: "Letter of Bid" }, ...adj, ...poaDocs, ...proposal, ...eli, ...(full ? qualification : litigation)],
         attach: [
           { id: "a-boq", label: "Priced Bill of Quantities (BOQ)" },
           { id: "a-sec", label: "Original bid security from the bank" },
@@ -121,7 +120,7 @@ export function buildPackage(s: BidState): EnvelopeDef[] {
       id: "env-1",
       title: "Envelope 1: Technical Bid",
       subtitle: "Must carry no price information (ITB 11.5)",
-      docs: [{ id: "lotb", title: "Letter of Technical Bid" }, ...sec, ...poaDocs, ...proposal, ...eli, ...qualification],
+      docs: [...poaDocs, ...proposal, ...eli, ...qualification],
       attach: [
         { id: "a-sec", label: "Original bid security from the bank" },
         ...regDocs,
@@ -132,7 +131,7 @@ export function buildPackage(s: BidState): EnvelopeDef[] {
       id: "env-2",
       title: "Envelope 2: Price Bid",
       subtitle: "Opened only for technically responsive bidders",
-      docs: [{ id: "lopb", title: "Letter of Price Bid" }, ...adj],
+      docs: [{ id: "lotb", title: "Letter of Technical Bid" }, { id: "lopb", title: "Letter of Price Bid" }, ...adj],
       attach: [{ id: "b-boq", label: "Completed Bill of Quantities (BOQ)" }],
     },
   ];

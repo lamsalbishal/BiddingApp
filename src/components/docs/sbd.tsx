@@ -2,7 +2,7 @@ import { BidState } from "@/lib/types";
 import { money, num } from "@/lib/fin";
 import { bidderName, fmtDate, lead } from "@/lib/helpers";
 import { Letterhead } from "./documents";
-import { Blank, H, Page, SigLine } from "./ui";
+import { H, Page, SigLine } from "./ui";
 
 type P = { s: BidState };
 type F = P & { i: number };
@@ -248,36 +248,5 @@ export function PriceAdjust({ s }: P) {
         <Sig s={s} />
       </Page>
     </>
-  );
-}
-
-export function BidSecurity({ s }: P) {
-  const amt = s.bidSecurityAmount ? `NRs. ${money(num(s.bidSecurityAmount))}` : "";
-  return (
-    <Page>
-      <H>Bid Security</H>
-      <p className="mb-1 text-center font-bold">Bank Guarantee</p>
-      <p className="mb-3 text-center">Bank&apos;s Name, and Address of Issuing Branch or Office<br />(On Letter head of the Bank)</p>
-      <p>Beneficiary: <b>{s.entity || "…………………"}</b>{s.entityAddress && <>, {s.entityAddress}</>}</p>
-      <p className="mb-3">Date: <Blank w="w-40" /> &nbsp; Bid Security No.: <Blank w="w-48" /></p>
-      <div className="space-y-2 text-justify text-[12px]">
-        <p>We have been informed that <b>{bidderName(s) || "…………"}</b> (hereinafter called &ldquo;the Bidder&rdquo;) intends to submit its bid (hereinafter called &ldquo;the Bid&rdquo;) to you for the execution of <b>{s.contractName || "…………"}</b> under Invitation for Bids No. <b>{s.ifbNo || "…………"}</b> (&ldquo;the IFB&rdquo;).</p>
-        <p>Furthermore, we understand that, according to your conditions, bids must be supported by a bid guarantee.</p>
-        <p>At the request of the Bidder, we <b>{s.bankName || "…………"}</b> hereby irrevocably undertake to pay you any sum or sums not exceeding in total an amount of Nepalese Rupees <b>{amt || "…………"}</b> upon receipt by us of your first demand in writing accompanied by a written statement stating that the Bidder is in breach of its obligation(s) under the bid conditions, because the Bidder:</p>
-        <ol className="list-[lower-alpha] space-y-1 pl-6">
-          <li>has withdrawn or modifies its Bid:<br />i) during the period of bid validity specified by the Bidder on the Letter of Technical and Price Bid, in case of electronic submission<br />(ii) from the period twenty-four hours prior to bid submission deadline up to the period of bid validity specified by the Bidder on the Letter of Technical Bid and Price Bid, in case of hard copy submission; or</li>
-          <li>does not accept the correction of errors in accordance with the Instructions to Bidders (hereinafter &ldquo;the ITB&rdquo;); or</li>
-          <li>changes the prices or substance of the bid while providing information pursuant to clause 27.1 of ITB; or</li>
-          <li>having been notified of the acceptance of its Bid by the Employer during the period of bid validity, (i) fails or refuses to execute the Contract Agreement, or (ii) fails or refuses to furnish the performance security, in accordance with the ITB; or</li>
-          <li>is involved in fraud and corruption in accordance with the ITB; or</li>
-          <li>if the bidder fails to inform about the saturation of the maximum number of contracts as per ITB 4.10.</li>
-        </ol>
-        <p>This guarantee will remain in force up to and including the date <Blank w="w-16" /> number <Blank w="w-16" /> days after the deadline for submission of Bids as such deadline is stated in the instructions to Bidders or as it may be extended by the Employer, notice of which extension(s) to the Bank is hereby waived. Any demand in respect of this guarantee should reach the Bank not letter than the above date.</p>
-        <p>This Bank guarantee shall not be withdrawn or released merely upon return of the original guarantee by the Bidder unless notified by you for the release of the guarantee.</p>
-        <p>This guarantee is subject to the Uniform Rules for Demand Guarantees (URDG), 2010 Revisions, ICC Publication No. 758, except that the supporting statement under Article 15(a) is hereby excluded.</p>
-      </div>
-      <p className="mt-10 text-center">. . . Bank&apos;s seal and authorized signature(s) . . .</p>
-      <p className="mt-6 text-[11px]">Note: The bid security of ………… has been counter guaranteed by the Bank ………… on ………… (applicable for bid security of foreign banks).</p>
-    </Page>
   );
 }

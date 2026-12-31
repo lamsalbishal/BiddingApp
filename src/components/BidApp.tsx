@@ -8,7 +8,6 @@ import {
 import { useBid } from "@/lib/store";
 import { bidderName, buildPackage, missing } from "@/lib/helpers";
 import { renderDoc } from "./docs/render";
-import { EnvelopeLabel } from "./docs/documents";
 import { StepBidder, StepPrice, StepTender } from "./wizard/steps";
 import { StepContracts, StepFinancial, StepTechnical } from "./wizard/steps2";
 import { useAuth } from "@/lib/auth-store";
@@ -17,10 +16,10 @@ import AuthModal from "./AuthModal";
 const ALL_STEPS = [
   { k: "tender", t: "Tender" },
   { k: "bidder", t: "Bidder" },
-  { k: "price", t: "Price" },
-  { k: "financial", t: "Financial" },
   { k: "contracts", t: "Contracts" },
+  { k: "financial", t: "Financial" },
   { k: "technical", t: "Technical" },
+  { k: "price", t: "Price" },
 ];
 
 function Stat({ label, value }: { label: string; value: string }) {
@@ -254,7 +253,6 @@ export default function BidApp() {
           </div>
 
           <div id="print-root" className="overflow-x-auto rounded-2xl bg-slate-200/80 p-4 sm:p-6">
-            {state.method === "1S2E" && env.id === "env-1" && <EnvelopeLabel s={state} title={env.title} tech={env.id === "env-1"} />}
             {env.docs.map((d) => (
               <div key={d.id} id={`doc-${d.id}`} className="scroll-mt-20">{renderDoc(d.id, state)}</div>
             ))}
