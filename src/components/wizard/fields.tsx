@@ -46,16 +46,29 @@ export function Segmented<T extends string>({
   );
 }
 
-export function Card({ title, children, action, icon: Icon, sub }: { title: string; children: ReactNode; action?: ReactNode; icon?: LucideIcon; sub?: string }) {
+/** Ask the preview to show a form: first id that exists in the current package wins. */
+export const gotoDoc = (...ids: string[]) => window.dispatchEvent(new CustomEvent("goto-doc", { detail: ids }));
+
+export function Card({ title, children, action, icon: Icon, sub, doc }: { title: string; children: ReactNode; action?: ReactNode; icon?: LucideIcon; sub?: string; doc?: string[] }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          {Icon && (
+          {Icon && (doc ? (
+            <button
+              type="button"
+              onClick={() => gotoDoc(...doc)}
+              title="Show this form in the preview"
+              aria-label={`Show ${title} in the preview`}
+              className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-gov-navy transition hover:bg-gov-navy hover:text-white"
+            >
+              <Icon className="size-5" />
+            </button>
+          ) : (
             <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-gov-navy">
               <Icon className="size-5" />
             </div>
-          )}
+          ))}
           <div>
             <h3 className="text-sm font-bold text-slate-900">{title}</h3>
             {sub && <p className="text-[11px] text-slate-500">{sub}</p>}

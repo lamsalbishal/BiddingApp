@@ -27,22 +27,36 @@ const hd = "border border-black bg-slate-100 p-1.5 text-center font-bold";
 const lab = "border border-black p-1.5 align-top w-[22%] font-semibold";
 
 export function Per1({ s }: P) {
-  const rows = s.personnel.length ? s.personnel : Array.from({ length: 5 }, () => null);
+  const n = Math.max(5, s.personnel.length);
+  const rows = Array.from({ length: n }, (_, k) => s.personnel[k] ?? null);
   return (
-    <Page letterhead={lh(s)}>
-      <H>Personnel</H>
-      <p className="mb-2 font-bold">Form PER-1: Proposed Personnel</p>
+    <Page>
+      <p className="mb-6 text-center text-[15px] font-bold">Personnel</p>
+      <p className="mb-3 text-[14px] font-bold">Form PER - 1: Proposed Personnel</p>
       <p className="mb-3 text-justify">Bidders should provide the names of suitably qualified personnel to meet the specified requirements for each of the positions listed in Section VI (Work Requirements). The data on their experience should be supplied using the Form below for each candidate.</p>
       <table className="w-full border-collapse text-[12px]">
-        <thead><tr>{["No.", "Name", "Position*", "Academic Qualification", "Total Work Experience [Years]", "Experience in Similar Works [years]"].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
+        <thead>
+          <tr>
+            {["No.", "Name", "Position*", "Academic Qualification", "Total Work Experience [Years]", "Experience in Similar Works [years]"].map((h) => (
+              <th key={h} className="border border-black p-2 text-center font-bold">{h}</th>
+            ))}
+          </tr>
+        </thead>
         <tbody>
           {rows.map((r, k) => (
-            <tr key={k} className="h-9"><td className={td}>{k + 1}.</td><td className={td}>{r?.name}</td><td className={td}>{r?.position}</td><td className={td}>{r?.qualification}</td><td className={td}>{r?.totalExp}</td><td className={td}>{r?.similarExp}</td></tr>
+            <tr key={k} className="h-10">
+              <td className="border border-black p-2">{k + 1}.</td>
+              <td className="border border-black p-2">{r?.name}</td>
+              <td className="border border-black p-2">{r?.position}</td>
+              <td className="border border-black p-2">{r?.qualification}</td>
+              <td className="border border-black p-2">{r?.totalExp}</td>
+              <td className="border border-black p-2">{r?.similarExp}</td>
+            </tr>
           ))}
+          <tr className="h-10">{Array.from({ length: 6 }, (_, k) => <td key={k} className="border border-black p-2" />)}</tr>
         </tbody>
       </table>
-      <p className="mt-2 text-[11px]">* As listed in Section VI (Work Requirements).</p>
-      <Sig s={s} />
+      <p className="mt-3 pl-6 text-[12px]">&bull;&nbsp;&nbsp; As listed in Section VI (Work Requirements).</p>
     </Page>
   );
 }
@@ -154,7 +168,11 @@ export function Exp1({ s, i }: F) {
         <thead><tr>{["Starting month/year", "Ending month/year", "Years", "Contract identification, name and address of Employer, brief description of the works executed by the Bidder", "Role of Bidder"].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
         <tbody>
           {rows.map((r, k) => (
-            <tr key={k} className="h-9"><td className={td}>{r?.from}</td><td className={td}>{r?.to}</td><td className={td}>{r?.year}</td><td className={td}>{r?.contract}</td><td className={td}>{r?.role}</td></tr>
+            <tr key={k} className="h-9"><td className={td}>{r?.from}</td><td className={td}>{r?.to}</td><td className={td}>{r?.year}</td><td className={td}>
+                {([["Contract identification", r?.contract], ["Name and address of Employer", r?.employer], ["Brief description of the works", r?.works]] as const)
+                  .filter(([, v]) => v?.trim())
+                  .map(([k, v]) => <p key={k} className="mb-1"><span className="font-semibold">{k}:</span> {v}</p>)}
+              </td><td className={td}>{r?.role}</td></tr>
           ))}
         </tbody>
       </table>

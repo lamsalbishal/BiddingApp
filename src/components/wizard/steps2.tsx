@@ -44,7 +44,7 @@ export function StepFinancial() {
     <div className="space-y-4">
       <FirmTabs idx={i} setIdx={setIdx} />
       <p className="rounded-lg bg-blue-50 p-3 text-xs text-blue-900">Used for FIN-1 to FIN-4 in Envelope 1 (technical). Amounts in NRs; commas are fine.</p>
-      <Card title="FIN-1: Financial situation" sub="Last 3 audited years" icon={Landmark}>
+      <Card title="FIN-1: Financial situation" sub="Last 3 audited years" icon={Landmark} doc={[`fin1-${i}`]}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[440px] text-xs">
             <thead>
@@ -81,6 +81,7 @@ export function StepFinancial() {
         title="FIN-2: Annual construction turnover"
         sub="Best 3 years averaged with index"
         icon={TrendingUp}
+        doc={[`fin2-${i}`]}
         action={<button onClick={() => s.editFirm(i, (ff) => ({ turnover: ff.turnover.length >= 10 ? ff.turnover : [...ff.turnover, { year: "", amount: "", index: "1" }] }))} className="flex items-center gap-1 text-sm font-medium text-gov-navy hover:underline"><Plus size={14} /> Year</button>}
       >
         <div className="space-y-2">
@@ -96,7 +97,7 @@ export function StepFinancial() {
         <p className="mt-3 text-xs text-slate-600">Index comes from the bidding document (BDS). Average of best 3: <b>NRs. {money(avgTurnover(f)) || "0"}</b></p>
       </Card>
 
-      <Card title="FIN-3: Financial resources" sub="Working capital is taken from FIN-1" icon={Wallet}>
+      <Card title="FIN-3: Financial resources" sub="Working capital is taken from FIN-1" icon={Wallet} doc={[`fin3-${i}`]}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Credit line (NRs.)" value={f.creditLine} onChange={(v) => s.setFirm(i, { creditLine: v })} />
           <Field label="Other financial resources (NRs.)" value={f.otherResources} onChange={(v) => s.setFirm(i, { otherResources: v })} />
@@ -117,7 +118,7 @@ export function StepContracts() {
   return (
     <div className="space-y-4">
       <FirmTabs idx={i} setIdx={setIdx} />
-      <Card title="ELI-3: Running contracts" sub="Max 5 under ITB 4.9" icon={ClipboardList} action={<button onClick={() => s.addParticipation(i)} className={add}><Plus size={14} /> Add</button>}>
+      <Card title="ELI-3: Running contracts" sub="Max 5 under ITB 4.9" icon={ClipboardList} action={<button onClick={() => s.addParticipation(i)} className={add}><Plus size={14} /> Add</button>} doc={[`eli3-${i}`]}>
         {f.participation.length === 0 && <p className="text-sm text-slate-500">None added. The form prints empty rows.</p>}
         <div className="space-y-3">
           {f.participation.map((r) => (
@@ -141,13 +142,13 @@ export function StepContracts() {
         </div>
       </Card>
 
-      <Card title="LIT-1: Pending litigation" sub="Leave empty if none" icon={Scale}>
+      <Card title="LIT-1: Pending litigation" sub="Leave empty if none" icon={Scale} doc={[`lit1-${i}`]}>
         <Field label="Describe pending litigation (year, matter, value)" value={f.litigation} onChange={(v) => s.setFirm(i, { litigation: v })} placeholder="Empty means: no pending litigation" />
       </Card>
 
       {s.sbd !== "nq" && (
         <>
-      <Card title="FIN-5: Current commitments" sub="Ongoing contracts (drives B in FIN-4)" icon={Wallet} action={<button onClick={() => s.addCommitment(i)} className={add}><Plus size={14} /> Add</button>}>
+      <Card title="FIN-5: Current commitments" sub="Ongoing contracts (drives B in FIN-4)" icon={Wallet} action={<button onClick={() => s.addCommitment(i)} className={add}><Plus size={14} /> Add</button>} doc={[`fin5-${i}`]}>
         {f.commitments.length === 0 && <p className="text-sm text-slate-500">None added. B = 0 and the form prints empty rows.</p>}
         <div className="space-y-3">
           {f.commitments.map((r) => (
@@ -170,7 +171,7 @@ export function StepContracts() {
       </Card>
 
 
-      <Card title="EXP-1: General construction experience" sub="Contracts this firm has executed" icon={Award} action={<button onClick={() => s.editFirm(i, (ff) => ({ experience: [...ff.experience, emptyExp1()] }))} className={add}><Plus size={14} /> Add</button>}>
+      <Card title="EXP-1: General construction experience" sub="Contracts this firm has executed" icon={Award} action={<button onClick={() => s.editFirm(i, (ff) => ({ experience: [...ff.experience, emptyExp1()] }))} className={add}><Plus size={14} /> Add</button>} doc={[`exp1-${i}`]}>
         {f.experience.length === 0 && <p className="text-sm text-slate-500">None added. The form prints empty rows.</p>}
         <div className="space-y-3">
           {f.experience.map((r) => {
@@ -180,7 +181,9 @@ export function StepContracts() {
                 <Field label="Start (month/year)" value={r.from} onChange={(v) => up({ from: v })} />
                 <Field label="End (month/year)" value={r.to} onChange={(v) => up({ to: v })} />
                 <Field label="Years" value={r.year} onChange={(v) => up({ year: v })} />
-                <Field className="sm:col-span-3" label="Contract, employer and works executed" value={r.contract} onChange={(v) => up({ contract: v })} />
+                <Field className="sm:col-span-3" label="Contract identification" value={r.contract} onChange={(v) => up({ contract: v })} />
+                <Field className="sm:col-span-3" label="Name and address of Employer" value={r.employer ?? ""} onChange={(v) => up({ employer: v })} />
+                <Field className="sm:col-span-3" label="Brief description of the works executed" value={r.works ?? ""} onChange={(v) => up({ works: v })} />
                 <div className="flex items-end gap-2 sm:col-span-3">
                   <Field className="flex-1" label="Role of bidder" value={r.role} onChange={(v) => up({ role: v })} />
                   <button onClick={() => s.editFirm(i, (ff) => ({ experience: ff.experience.filter((x) => x.id !== r.id) }))} className="mb-2 text-slate-400 hover:text-red-600" aria-label="Remove"><Trash2 size={16} /></button>
@@ -191,7 +194,7 @@ export function StepContracts() {
         </div>
       </Card>
 
-      <Card title="EXP-2: Similar contracts" sub="One page each for EXP-2(a) and EXP-2(b)" icon={Award} action={<button onClick={() => s.editFirm(i, (ff) => ({ similar: [...ff.similar, emptyExp2()] }))} className={add}><Plus size={14} /> Add</button>}>
+      <Card title="EXP-2: Similar contracts" sub="One page each for EXP-2(a) and EXP-2(b)" icon={Award} action={<button onClick={() => s.editFirm(i, (ff) => ({ similar: [...ff.similar, emptyExp2()] }))} className={add}><Plus size={14} /> Add</button>} doc={[`exp2a-${i}-0`, `exp1-${i}`]}>
         {f.similar.length === 0 && <p className="text-sm text-slate-500">None added. No EXP-2 pages are printed.</p>}
         <div className="space-y-3">
           {f.similar.map((r, k) => {
@@ -237,7 +240,7 @@ export function StepTechnical() {
     <div className="space-y-4">
       <p className="rounded-lg bg-blue-50 p-3 text-xs text-blue-900">Printed in Envelope 1 (technical). Do not put any price in these pages.</p>
       {s.sbd !== "nq" && (
-        <Card title="PER-1 / PER-2: Proposed personnel" sub="One PER-2 resume page per person" icon={HardHat} action={<button onClick={() => s.edit((st) => ({ personnel: [...st.personnel, emptyPerson()] }))} className="flex items-center gap-1 text-sm font-medium text-gov-navy hover:underline"><Plus size={14} /> Add</button>}>
+        <Card title="PER-1 / PER-2: Proposed personnel" sub="One PER-2 resume page per person" icon={HardHat} action={<button onClick={() => s.edit((st) => ({ personnel: [...st.personnel, emptyPerson()] }))} className="flex items-center gap-1 text-sm font-medium text-gov-navy hover:underline"><Plus size={14} /> Add</button>} doc={["per1"]}>
           {s.personnel.length === 0 && <p className="text-sm text-slate-500">None added.</p>}
           <div className="space-y-3">
             {s.personnel.map((r) => {
@@ -281,7 +284,7 @@ export function StepTechnical() {
         </Card>
       )}
       {s.sbd === "2e" && (
-        <Card title="EQU: Key equipment" sub="Equipment under bidder's ownership" icon={Truck} action={<button onClick={() => s.edit((st) => ({ equipment: [...st.equipment, emptyEquip()] }))} className="flex items-center gap-1 text-sm font-medium text-gov-navy hover:underline"><Plus size={14} /> Add</button>}>
+        <Card title="EQU: Key equipment" sub="Equipment under bidder's ownership" icon={Truck} action={<button onClick={() => s.edit((st) => ({ equipment: [...st.equipment, emptyEquip()] }))} className="flex items-center gap-1 text-sm font-medium text-gov-navy hover:underline"><Plus size={14} /> Add</button>} doc={["equ-0", "equ"]}>
           {s.equipment.length === 0 && <p className="text-sm text-slate-500">None added.</p>}
           <div className="space-y-3">
             {s.equipment.map((r) => {
@@ -323,10 +326,10 @@ export function StepTechnical() {
           </div>
         </Card>
       )}
-      <Card title="Mobilization schedule" sub="Use the numbered list button for steps" icon={ClipboardList}>
+      <Card title="Mobilization schedule" sub="Use the numbered list button for steps" icon={ClipboardList} doc={["mobil"]}>
         <RichText value={s.mobilizationHtml ?? linesToHtml(s.mobilization)} onChange={(html) => s.set({ mobilizationHtml: html })} />
       </Card>
-      <Card title="Site organisation chart" sub="PNG or JPG image" icon={ImageUp}>
+      <Card title="Site organisation chart" sub="PNG or JPG image" icon={ImageUp} doc={["siteorg"]}>
         {s.orgChart && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={s.orgChart} alt="Organisation chart" className="mb-3 max-h-48 rounded border border-slate-200" />
@@ -339,7 +342,7 @@ export function StepTechnical() {
           {s.orgChart && <button onClick={() => s.set({ orgChart: "" })} className="text-slate-500 hover:text-red-600">Remove</button>}
         </div>
       </Card>
-      <Card title="Method statement" sub="Format headings, paragraphs and lists" icon={ClipboardList}>
+      <Card title="Method statement" sub="Format headings, paragraphs and lists" icon={ClipboardList} doc={["method"]}>
         <RichText value={toHtml(s.methodStatement)} onChange={(html) => s.set({ methodStatement: html })} />
       </Card>
     </div>

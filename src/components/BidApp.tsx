@@ -40,12 +40,35 @@ export default function BidApp() {
   const [menu, setMenu] = useState(false);
   const { user, ready, init, logout, savedAt, error: syncError, exportBackup, importBackup } = useAuth();
   useEffect(() => { init(); }, [init]);
+
   const state = useBid();
   const STEPS = state.sbd === "nq" ? ALL_STEPS.filter((x) => !["financial", "price", "technical"].includes(x.k)) : ALL_STEPS;
   const step = Math.max(0, STEPS.findIndex((x) => x.k === stepKey));
   const curKey = STEPS[step].k;
   const setStep = (i: number) => setStepKey(STEPS[Math.max(0, Math.min(STEPS.length - 1, i))].k);
   const pkg = buildPackage(state);
+
+  // a wizard card icon asks for its form: switch envelope if needed, then scroll to it
+  useEffect(() => {
+    const on = (e: Event) => {
+      const ids = (e as CustomEvent<string[]>).detail;
+      for (const id of ids) {
+        const ei = pkg.findIndex((p) => p.docs.some((d) => d.id === id));
+        if (ei < 0) continue;
+        const switching = ei !== envIdx;
+        setEnvIdx(ei);
+        const go = (tries: number) => {
+          const el = document.getElementById(`doc-${id}`);
+          if (el) el.scrollIntoView({ behavior: switching ? "auto" : "smooth", block: "start" });
+          else if (tries > 0) setTimeout(() => go(tries - 1), 60);
+        };
+        setTimeout(() => go(10), switching ? 150 : 30);
+        return;
+      }
+    };
+    window.addEventListener("goto-doc", on);
+    return () => window.removeEventListener("goto-doc", on);
+  });
   const env = pkg[Math.min(envIdx, pkg.length - 1)];
   const gaps = missing(state);
   const totalDocs = pkg.reduce((n, e) => n + e.docs.length, 0);

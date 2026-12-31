@@ -42,7 +42,7 @@ export function StepBidder() {
   const s = useBid();
   return (
     <div className="space-y-4">
-      <Card title="Who is bidding?" sub="Single firm or joint venture (ITB 4.1)" icon={Handshake}>
+      <Card title="Who is bidding?" sub="Single firm or joint venture (ITB 4.1)" icon={Handshake} doc={["jv-agreement", "eli1"]}>
         <Segmented
           value={s.bidderType}
           onChange={s.setBidderType}
@@ -59,6 +59,7 @@ export function StepBidder() {
         <Card
           key={i}
           icon={Building2}
+          doc={[`poa-${i}`]}
           sub={f.name || "Company, signatory and signature"}
           title={s.bidderType === "jv" ? (i === 0 ? "Lead partner" : `Partner ${i + 1}`) : "Firm details"}
           action={
@@ -108,7 +109,7 @@ export function StepPrice() {
   const s = useBid();
   return (
     <div className="space-y-4">
-      <Card title={s.method === "1S2E" ? "Price bid (Envelope 2)" : "Bid price"} sub="Letter of Price Bid" icon={Coins}>
+      <Card title={s.method === "1S2E" ? "Price bid (Envelope 2)" : "Bid price"} sub="Letter of Price Bid" icon={Coins} doc={["lopb", "lob"]}>
         <Segmented
           value={s.priceMode}
           onChange={(v) => s.set({ priceMode: v })}
@@ -128,7 +129,7 @@ export function StepPrice() {
           <Field label="Commissions, gratuities, fees" value={s.commissions} onChange={(v) => s.set({ commissions: v })} />
         </div>
       </Card>
-      <Card title="Price adjustment" sub="Table of Price Adjustment Data (GCC 53.1)" icon={Coins}>
+      <Card title="Price adjustment" sub="Table of Price Adjustment Data (GCC 53.1)" icon={Coins} doc={["adj"]}>
         <label className="mb-3 flex items-center gap-3 text-sm text-slate-700">
           <input type="checkbox" checked={s.adjustEnabled} onChange={(e) => s.set({ adjustEnabled: e.target.checked })} className="size-4 accent-gov-navy" />
           Price adjustment applies to this tender
@@ -164,7 +165,7 @@ export function StepPrice() {
           </div>
         )}
       </Card>
-      <Card title="Eligibility" sub="ITB 4.5" icon={UserRound}>
+      <Card title="Eligibility" sub="ITB 4.5" icon={UserRound} doc={["lotb", "lob"]}>
         <label className="flex items-center gap-3 text-sm text-slate-700">
           <input type="checkbox" checked={s.govOwned} onChange={(e) => s.set({ govOwned: e.target.checked })} className="size-4 accent-gov-navy" />
           Bidder is a government owned entity (ITB 4.5)

@@ -18,7 +18,7 @@ export interface Equip {
   ownerName?: string; ownerAddress?: string; ownerPhone?: string; ownerContact?: string; ownerFax?: string; ownerEmail?: string; agreements?: string;
 }
 export interface AdjMat { id: string; material: string; unit: string; base: string; source: string }
-export interface Exp1 { id: string; from: string; to: string; year: string; contract: string; role: string }
+export interface Exp1 { id: string; from: string; to: string; year: string; contract: string; employer?: string; works?: string; role: string }
 export interface Exp2 {
   id: string; contractId: string; awardDate: string; completionDate: string; role: string; amount: string;
   sharePct: string; shareAmount: string; employer: string; similarity: string; production: string;
