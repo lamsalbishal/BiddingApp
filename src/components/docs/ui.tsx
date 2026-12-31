@@ -35,22 +35,29 @@ export function SigImg({ sig }: { sig?: string }) {
   return sig ? <img src={sig} alt="signature" className="absolute bottom-0.5 left-1 max-h-[90%] max-w-[90%] object-contain" /> : null;
 }
 
-export function SigLine({ sig, h = "h-16", className = "" }: { sig?: string; h?: string; className?: string }) {
+export function StampImg({ stamp }: { stamp?: string }) {
+  return stamp ? (
+    <img src={stamp} alt="company stamp" className="pointer-events-none absolute -bottom-3 left-[55%] max-h-[26mm] max-w-[26mm] object-contain opacity-90 mix-blend-multiply" />
+  ) : null;
+}
+
+export function SigLine({ sig, stamp, h = "h-16", className = "" }: { sig?: string; stamp?: string; h?: string; className?: string }) {
   return (
     <div className={`relative border-b border-black ${h} ${className}`}>
       <SigImg sig={sig} />
+      <StampImg stamp={stamp} />
     </div>
   );
 }
 
-export function Sign({ name, capacity, on, sig }: { name: string; capacity: string; on: string; sig?: string }) {
+export function Sign({ name, capacity, on, sig, stamp }: { name: string; capacity: string; on: string; sig?: string; stamp?: string }) {
   return (
     <div className="mt-8 space-y-1.5">
       <p>Name: <Blank v={name} w="w-64" /></p>
       <p>In the capacity of: <Blank v={capacity} w="w-56" /></p>
       <div className="flex items-end gap-2 pt-4">
         <span>Signed:</span>
-        <SigLine sig={sig} h="h-14" className="w-56" />
+        <SigLine sig={sig} stamp={stamp} h="h-14" className="w-56" />
         <span className="text-slate-500">(signature and stamp)</span>
       </div>
       <p>Duly authorized to sign the Bid for and on behalf of <Blank v={on} w="w-56" /></p>

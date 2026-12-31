@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import {
-  AlertTriangle, CheckCircle2, Cloud, Download, FilePlus2, FileStack, Hourglass, Landmark, LogOut, Printer, RotateCcw, Sparkles, Upload, UserRound, Users,
+  AlertTriangle, CheckCircle2, Cloud, Download, FilePlus2, FileStack, Hourglass, Landmark, LogOut, Printer, RotateCcw, Sparkles, Upload, UserRound,
 } from "lucide-react";
 import { useBid } from "@/lib/store";
 import { bidderName, buildPackage, missing } from "@/lib/helpers";
@@ -25,9 +25,9 @@ const ALL_STEPS = [
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-white/15 bg-white/10 p-3">
-      <div className="text-blue-200">{label}</div>
-      <div className="mt-0.5 truncate text-sm font-bold">{value}</div>
+    <div className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5">
+      <div className="text-[10px] text-blue-200">{label}</div>
+      <div className="truncate text-xs font-bold">{value}</div>
     </div>
   );
 }
@@ -35,14 +35,16 @@ function Stat({ label, value }: { label: string; value: string }) {
 export default function BidApp() {
   const [stepKey, setStepKey] = useState("tender");
   const [envIdx, setEnvIdx] = useState(0);
+  const [infoTab, setInfoTab] = useState<"pages" | "attach">("pages");
   const [confirmReset, setConfirmReset] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const { user, ready, init, logout, savedAt, error: syncError, exportBackup, importBackup } = useAuth();
   useEffect(() => { init(); }, [init]);
   const state = useBid();
-  const STEPS = state.sbd === "nq" ? ALL_STEPS.filter((x) => x.k !== "financial") : ALL_STEPS;
+  const STEPS = state.sbd === "nq" ? ALL_STEPS.filter((x) => !["financial", "price", "technical"].includes(x.k)) : ALL_STEPS;
   const step = Math.max(0, STEPS.findIndex((x) => x.k === stepKey));
+  const curKey = STEPS[step].k;
   const setStep = (i: number) => setStepKey(STEPS[Math.max(0, Math.min(STEPS.length - 1, i))].k);
   const pkg = buildPackage(state);
   const env = pkg[Math.min(envIdx, pkg.length - 1)];
@@ -83,20 +85,6 @@ export default function BidApp() {
               <h1 className="truncate text-sm font-bold tracking-tight sm:text-base">Nepal e-GP Bid Desk</h1>
               <p className="truncate text-[11px] text-blue-200">{sub || "Single and two-envelope bid submission forms"}</p>
             </div>
-          </div>
-          <div className="hidden items-center rounded-lg border border-white/15 bg-slate-900/30 p-1 md:flex">
-            {pkg.map((e, i) => (
-              <button
-                key={e.id}
-                onClick={() => setEnvIdx(i)}
-                className={clsx(
-                  "flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition",
-                  env.id === e.id ? "bg-white text-gov-navy shadow-sm" : "text-blue-100 hover:text-white",
-                )}
-              >
-                <FileStack className="size-3.5" /> {e.title}
-              </button>
-            ))}
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <Link href="/rates" className="hidden rounded-lg border border-white/20 bg-white/10 px-2.5 py-1.5 text-xs font-medium hover:bg-white/20 sm:inline-flex">Rates, norms, BOQ</Link>
@@ -141,32 +129,39 @@ export default function BidApp() {
             </button>
           </div>
         </div>
-        <div className="flex gap-1.5 border-t border-white/15 bg-slate-900/20 p-1.5 md:hidden">
-          {pkg.map((e, i) => (
-            <button key={e.id} onClick={() => setEnvIdx(i)} className={clsx("flex-1 rounded-md px-2 py-1.5 text-xs font-semibold", env.id === e.id ? "bg-white text-gov-navy" : "text-blue-100")}>
-              {e.title}
-            </button>
-          ))}
-        </div>
       </header>
 
-      <div className="no-print mx-auto max-w-[1600px] px-4 pt-6 sm:px-6">
-        <div className="flex flex-col gap-6 rounded-2xl bg-gradient-to-r from-gov-navy via-blue-900 to-slate-900 p-6 text-white shadow-lg lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-blue-100">
-              <Sparkles className="size-3" /> {state.method === "1S2E" ? "Single-Stage: Two-Envelope" : "Single-Stage: Single-Envelope"}
+      <div className="no-print mx-auto max-w-[1600px] px-4 pt-4 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl bg-gradient-to-r from-gov-navy via-blue-900 to-slate-900 px-4 py-3 text-white shadow">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h2 className="whitespace-nowrap text-lg font-bold tracking-tight">Bid Submission Document Generator</h2>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-blue-100">
+              <Sparkles className="size-3" /> {state.method === "1S2E" ? "Two-Envelope" : "Single-Envelope"}
             </span>
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Bid Submission Document Generator</h2>
-            <p className="mt-2 max-w-2xl text-sm text-blue-100">
-              Fill in the tender, bidder and price details once. Letters, powers of attorney, declarations and ELI forms are prepared on A4 for {state.method === "1S2E" ? "both envelopes" : "your single envelope"}, with your signature.
-            </p>
           </div>
-          <div className="grid shrink-0 grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+          <div className="flex min-w-0 flex-wrap gap-2 text-xs">
             <Stat label="Bidder" value={bidderName(state) || (state.bidderType === "jv" ? "Joint venture" : "Single firm")} />
             <Stat label="Documents" value={`${totalDocs} forms`} />
             <Stat label="Bid validity" value={`${state.validityDays || "—"} days`} />
             <Stat label="Status" value={gaps.length ? `${gaps.length} missing` : "Ready"} />
           </div>
+        </div>
+      </div>
+
+      <div className="no-print mx-auto max-w-[1600px] px-4 pt-4 sm:px-6">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm">
+          {pkg.map((e, i) => (
+            <button
+              key={e.id}
+              onClick={() => setEnvIdx(i)}
+              className={clsx(
+                "flex flex-1 items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold transition sm:flex-none",
+                env.id === e.id ? "bg-gov-navy text-white shadow-sm" : "text-slate-600 hover:bg-slate-100",
+              )}
+            >
+              <FileStack className="size-4" /> {e.title}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -187,12 +182,12 @@ export default function BidApp() {
             ))}
           </nav>
           <div className="flex-1 space-y-4 overflow-y-auto bg-slate-50/50 p-4 sm:p-5">
-            {stepKey === "tender" && <StepTender />}
-            {stepKey === "bidder" && <StepBidder />}
-            {stepKey === "price" && <StepPrice />}
-            {stepKey === "financial" && <StepFinancial />}
-            {stepKey === "contracts" && <StepContracts />}
-            {stepKey === "technical" && <StepTechnical />}
+            {curKey === "tender" && <StepTender />}
+            {curKey === "bidder" && <StepBidder />}
+            {curKey === "price" && <StepPrice />}
+            {curKey === "financial" && <StepFinancial />}
+            {curKey === "contracts" && <StepContracts />}
+            {curKey === "technical" && <StepTechnical />}
           </div>
           <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 p-3 text-[11px] text-slate-500">
             <span className="flex items-center gap-1"><Hourglass className="size-3" /> {user ? "Auto-saved, encrypted, on this computer" : "Saved on this device. Log in to protect it."}</span>
@@ -208,49 +203,60 @@ export default function BidApp() {
         </aside>
 
         <section className="min-w-0">
-          <div className="no-print mb-4 grid gap-4 lg:grid-cols-2">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="mb-3 flex items-center gap-3">
-                <div className="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-gov-navy"><Users className="size-5" /></div>
-                <div>
-                  <p className="text-sm font-bold text-slate-900">{env.title}</p>
-                  <p className="text-[11px] text-slate-500">{env.subtitle}</p>
-                </div>
-              </div>
+          <div className="no-print mb-3 rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-slate-100 px-4 py-2.5">
+              <p className="text-sm font-bold text-slate-900">{env.title}</p>
+              <p className="min-w-0 flex-1 truncate text-[11px] text-slate-500">{env.subtitle}</p>
               {gaps.length > 0 ? (
-                <p className="mb-2 flex gap-2 rounded-lg bg-amber-50 p-2 text-xs text-amber-800">
-                  <AlertTriangle className="mt-0.5 size-3.5 shrink-0" /> Missing: {gaps.join(", ")}
-                </p>
+                <span title={`Missing: ${gaps.join(", ")}`} className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-800">
+                  <AlertTriangle className="size-3" /> {gaps.length} missing
+                </span>
               ) : (
-                <p className="mb-2 flex items-center gap-2 rounded-lg bg-emerald-50 p-2 text-xs text-emerald-800"><CheckCircle2 className="size-3.5" /> Required fields filled</p>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800"><CheckCircle2 className="size-3" /> Ready</span>
               )}
-              <ul className="space-y-1 text-xs text-slate-700">
-                {env.docs.map((d) => (<li key={d.id} className="flex items-center gap-2"><span className="size-1.5 rounded-full bg-gov-navy" />{d.title}</li>))}
-              </ul>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-sm font-bold text-slate-900">Attach separately</p>
-              <p className="mb-3 text-[11px] text-slate-500">Not generated here. Tick when ready.</p>
-              <ul className="space-y-1.5 text-xs">
-                {env.attach.map((a) => (
-                  <li key={a.id}>
-                    <label className="flex items-start gap-2">
-                      <input type="checkbox" className="mt-0.5 size-4 accent-gov-navy" checked={!!state.checked[a.id]} onChange={() => state.toggleChecked(a.id)} />
-                      <span className={state.checked[a.id] ? "text-slate-400 line-through" : "text-slate-700"}>
-                        {a.label}
-                        {a.note && <span className="text-slate-400"> ({a.note})</span>}
-                      </span>
-                    </label>
-                  </li>
+              <div className="flex rounded-lg bg-slate-100 p-0.5 text-xs font-semibold">
+                {([["pages", `Pages (${env.docs.length})`], ["attach", `Attach ${env.attach.filter((a) => state.checked[a.id]).length}/${env.attach.length}`]] as const).map(([k, t]) => (
+                  <button key={k} type="button" onClick={() => setInfoTab(k)} className={clsx("rounded-md px-3 py-1", infoTab === k ? "bg-white text-gov-navy shadow-sm" : "text-slate-500 hover:text-slate-800")}>{t}</button>
                 ))}
-              </ul>
+              </div>
+            </div>
+            {gaps.length > 0 && <p className="border-b border-slate-100 bg-amber-50/60 px-4 py-1.5 text-[11px] text-amber-800">Missing: {gaps.join(", ")}</p>}
+            <div className="max-h-28 overflow-y-auto px-3 py-2.5">
+              {infoTab === "pages" ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {env.docs.map((d, n) => (
+                    <button
+                      key={d.id}
+                      type="button"
+                      title={d.title}
+                      onClick={() => document.getElementById(`doc-${d.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                      className="max-w-56 truncate rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] text-slate-700 hover:border-gov-navy hover:bg-blue-50 hover:text-gov-navy"
+                    >
+                      <span className="mr-1 text-slate-400">{n + 1}</span>{d.title}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <ul className="grid gap-x-6 gap-y-1 text-xs sm:grid-cols-2">
+                  {env.attach.map((a) => (
+                    <li key={a.id}>
+                      <label className="flex items-start gap-2">
+                        <input type="checkbox" className="mt-0.5 size-3.5 accent-gov-navy" checked={!!state.checked[a.id]} onChange={() => state.toggleChecked(a.id)} />
+                        <span className={state.checked[a.id] ? "text-slate-400 line-through" : "text-slate-700"}>
+                          {a.label}{a.note && <span className="text-slate-400"> ({a.note})</span>}
+                        </span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
 
           <div id="print-root" className="overflow-x-auto rounded-2xl bg-slate-200/80 p-4 sm:p-6">
-            {state.method === "1S2E" && <EnvelopeLabel s={state} title={env.title} tech={env.id === "env-1"} />}
+            {state.method === "1S2E" && env.id === "env-1" && <EnvelopeLabel s={state} title={env.title} tech={env.id === "env-1"} />}
             {env.docs.map((d) => (
-              <div key={d.id}>{renderDoc(d.id, state)}</div>
+              <div key={d.id} id={`doc-${d.id}`} className="scroll-mt-20">{renderDoc(d.id, state)}</div>
             ))}
           </div>
         </section>

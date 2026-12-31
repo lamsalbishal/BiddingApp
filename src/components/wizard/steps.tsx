@@ -2,7 +2,9 @@
 import { Building2, Coins, FileText, Handshake, Layers, Plus, Trash2, UserRound } from "lucide-react";
 import { useBid } from "@/lib/store";
 import { Card, Field, Segmented } from "./fields";
+import { emptyAdjMat } from "@/lib/types";
 import SignaturePad from "./SignaturePad";
+import StampUpload from "./StampUpload";
 
 export function StepTender() {
   const s = useBid();
@@ -14,13 +16,11 @@ export function StepTender() {
           onChange={s.setSbd}
           options={[
             { v: "nq", label: "1S1E, no qualification", sub: "Up to NRs 20 million" },
-            { v: "q", label: "1S1E, with qualification", sub: "Up to NRs 20 million" },
             { v: "2e", label: "1S2E, two envelope", sub: "Above NRs 20 million" },
           ]}
         />
         <p className="mt-3 text-xs text-slate-500">
-          {s.sbd === "nq" && "One envelope: Letter of Bid, bid security, technical proposal, ELI forms."}
-          {s.sbd === "q" && "One envelope: adds PER, LIT, FIN-1 to FIN-5 and EXP forms to prove qualification."}
+          {s.sbd === "nq" && "One envelope: Letter of Bid, bid security, POA, declaration, ELI and LIT-1 forms."}
           {s.sbd === "2e" && "Envelope 1 (technical): all qualification forms. Envelope 2 (price): Letter of Price Bid."}
         </p>
       </Card>
@@ -90,10 +90,14 @@ export function StepBidder() {
               <SignaturePad value={f.signature} onChange={(v) => s.setFirm(i, { signature: v })} />
               <span className="mt-1 block text-xs text-slate-500">Printed on every signing line for this firm. Stays in this browser.</span>
             </div>
+            <div className="sm:col-span-2">
+              <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Company stamp of {f.name || "firm"}</span>
+              <StampUpload value={f.stamp} onChange={(v) => s.setFirm(i, { stamp: v })} />
+            </div>
           </div>
         </Card>
       ))}
-      {s.bidderType === "jv" && s.firms.length < 3 && (
+      {s.bidderType === "jv" && s.firms.length < 4 && (
         <button onClick={s.addFirm} className="flex items-center gap-2 rounded-lg border border-dashed border-slate-400 px-4 py-2 text-sm font-medium text-slate-700 hover:border-gov-navy hover:text-blue-900">
           <Plus size={16} /> Add partner
         </button>
@@ -141,6 +145,24 @@ export function StepPrice() {
                 <Field label="Your weighting" value={r.weight} onChange={(v) => s.edit((st) => ({ adjust: st.adjust.map((x, n) => (n === k ? { ...x, weight: v } : x)) }))} />
               </div>
             ))}
+            <div className="rounded-xl bg-slate-50 p-3">
+              <div className="mb-2 flex items-center justify-between">
+                <p className="text-xs font-semibold text-slate-800">Construction materials (GCC 53.6)</p>
+                <button type="button" onClick={() => s.edit((st) => ({ adjustMaterials: [...(st.adjustMaterials ?? []), emptyAdjMat()] }))} className="flex items-center gap-1 text-xs font-medium text-gov-navy hover:underline"><Plus size={12} /> Add</button>
+              </div>
+              {(s.adjustMaterials ?? []).map((m) => {
+                const um = (p: Partial<typeof m>) => s.edit((st) => ({ adjustMaterials: (st.adjustMaterials ?? []).map((x) => (x.id === m.id ? { ...x, ...p } : x)) }));
+                return (
+                  <div key={m.id} className="mb-2 grid grid-cols-[1.4fr_.5fr_.7fr_1fr_auto] gap-2">
+                    <input placeholder="Material" value={m.material} onChange={(e) => um({ material: e.target.value })} className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm" />
+                    <input placeholder="Unit" value={m.unit} onChange={(e) => um({ unit: e.target.value })} className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm" />
+                    <input placeholder="Base price" value={m.base} onChange={(e) => um({ base: e.target.value })} className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm" />
+                    <input placeholder="Source (factory)" value={m.source} onChange={(e) => um({ source: e.target.value })} className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm" />
+                    <button type="button" onClick={() => s.edit((st) => ({ adjustMaterials: (st.adjustMaterials ?? []).filter((x) => x.id !== m.id) }))} className="text-slate-400 hover:text-red-600" aria-label="Remove"><Trash2 size={14} /></button>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
       </Card>

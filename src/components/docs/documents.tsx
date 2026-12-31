@@ -56,8 +56,10 @@ const common = {
 export function LetterOfTechnicalBid({ s }: P) {
   const rep = lead(s);
   return (
+    <>
     <Page letterhead={head(s)}>
       <H>Letter of Technical Bid</H>
+      <p className="mb-2 text-[11px] italic">The Bidder must accomplish the Letter of Technical Bid in its letter head clearly showing the Bidder&apos;s complete name and address.</p>
       <Meta s={s} />
       <p className="mb-2">We, the undersigned, declare that:</p>
       <Items
@@ -68,50 +70,74 @@ export function LetterOfTechnicalBid({ s }: P) {
           ["d", "Our firm, including any subcontractors or suppliers for any part of the Contract, have nationalities from eligible countries in accordance with ITB 4.2 and meet the requirements of ITB 3.4 & ITB 3.5."],
           ["e", "We are not participating, as a Bidder or as a subcontractor, in more than one Bid in this bidding process in accordance with ITB 4.3(e), other than alternative offers submitted in accordance with ITB 13."],
           ["f", "Our firm, its affiliates or subsidiaries, including any Subcontractors or Suppliers for any part of the contract, has not been declared ineligible by DP, under the Employer's country laws or official regulations or by an act of compliance with a decision of the United Nations Security Council."],
-          ["g", s.govOwned ? "We are a government owned entity but meet the requirements of ITB 4.5." : "We are not a government owned entity."],
+          ["g", <>{s.govOwned ? "[We are a government owned entity but meet the requirements of ITB 4.5]" : "[We are not a government owned entity]"}<sup>1</sup></>],
           ["h", "We declare that we, including any subcontractors or suppliers for any part of the contract, do not have any conflict of interest in accordance with ITB 4.3 and we have not been punished for an offense relating to the concerned profession or business."],
+        ]}
+      />
+    </Page>
+    <Page letterhead={head(s)}>
+      <Items
+        items={[
           ["i", "We declare that we are solely responsible for the authenticity of the documents submitted by us. The documents and information submitted by us are true and correct. If any document/information given is found to be concealed at a later date, we shall accept any legal actions by the Employer."],
           ["j", "We agree to permit the Employer/DP or its representative to inspect our accounts and records and other documents relating to the bid submission and to have them audited by auditors appointed by the Employer."],
           ["k", "If our Bid is accepted, we commit to mobilizing key equipment and personnel in accordance with the requirements set forth in Section VI (Works Requirement) and our technical proposal, or as otherwise agreed with the Employer."],
-          ["l", "We declare that we have not yet secured five (5) number of construction contracts (in open competitive bidding) as described in ITB Sub-Clause 4.9."],
+          ["l", <>We declare that we have not yet secured five (5)<sup>4</sup> number of construction contract (in open competitive bidding) as described in ITB Sub-Clause 4.9.</>],
         ]}
       />
-      <Sign sig={rep.signature} name={rep.signatory} capacity={rep.designation + (s.bidderType === "jv" ? " (JV Representative)" : "")} on={bidderName(s)} />
+      <Sign sig={rep.signature} stamp={rep.stamp} name={rep.signatory} capacity={rep.designation + (s.bidderType === "jv" ? " (JV Representative)" : "")} on={bidderName(s)} />
       <p className="mt-4">Date: <Blank v={fmtDate(s.bidDate)} /></p>
+      <div className="mt-4 space-y-0.5 border-t border-black pt-1 text-[10px] leading-snug">
+        <p><sup>1</sup> Note: Use one of the two options as appropriate.</p>
+        <p><sup>4</sup> Note: Following Procurement of Works contracts shall not be counted for this purpose:</p>
+        <p>a) The works for which tender were invited or contracts accepted before 2078-12-03 B.S (March 17, 2022 A.D).</p>
+        <p>b) The works for which tender have been invited and contracts accepted after 2078-12-03 B.S (March 17, 2022 A.D) but the work acceptance report has been approved according to Rule 117 of PPR.</p>
+        <p>c) The works for which tenders were invited or contracts accepted under all types of foreign assistance.</p>
+      </div>
     </Page>
+    </>
   );
 }
 
 export function LetterOfPriceBid({ s }: P) {
   const rep = lead(s);
-  const price =
-    s.priceMode === "boq" ? (
-      <>The total price of our Bid, excluding any discounts offered in item (d) below, is the Bid Price indicated in the Bill of Quantities.</>
-    ) : (
-      <>The total price of our Bid, excluding any discounts offered in item (d) below, is: <b>NRs. {s.priceFigures || "________"}</b> (in words: <b>{s.priceWords || "________________"}</b>).</>
-    );
+  const price = s.priceMode === "boq"
+    ? <>Total price is: <b>the Bid Price indicated in the Bill of Quantities</b>.</>
+    : <>Total price is: <b>NRs. {s.priceFigures || "________"}</b> (in words: <b>{s.priceWords || "________________"}</b>);</>;
+  const comm = s.commissions.trim() && s.commissions.trim().toLowerCase() !== "none" ? s.commissions : "";
   return (
     <Page letterhead={head(s)}>
       <H>Letter of Price Bid</H>
+      <p className="mb-2 text-[11px] italic">The Bidder must accomplish the Letter of Price Bid in its letterhead clearly showing the Bidder&apos;s complete name and address.</p>
       <Meta s={s} />
       <p className="mb-2">We, the undersigned, declare that:</p>
       <Items
         items={[
-          ["a", common.a],
+          ["a", "We have examined and have no reservations to the Bidding Documents, including Addenda issued in accordance with Instructions to Bidders (ITB) Clause 8;"],
           ["b", <>We offer to execute in conformity with the Bidding Documents the following Works: <Blank v={s.contractName} w="w-64" />.</>],
-          ["c", price],
-          ["d", <>The discounts offered and the methodology for their application are: {s.discount.trim() ? <b>{s.discount}</b> : "None."}</>],
-          ["e", <>Our bid shall be valid for a period of <b>{s.validityDays || "___"}</b> days from the date fixed for the bid submission deadline in accordance with the Bidding Documents, and it shall remain binding upon us and may be accepted at any time before the expiration of that period.</>],
-          ["f", "If our bid is accepted, we commit to obtain a performance security in accordance with the Bidding Document."],
-          ["g", <>We have paid, or will pay, the following commissions, gratuities, or fees with respect to the bidding process or execution of the Contract: <b>{s.commissions || "None"}</b>.</>],
-          ["h", "We understand that this bid, together with your written acceptance thereof included in your notification of award, shall constitute a binding contract between us, until a formal contract is prepared and executed."],
-          ["i", "We understand that you are not bound to accept the bid closest to the Average Bid Price or any other bid that you may receive."],
+          ["c", <>The total price of our Bid, excluding any discounts offered in item (d) below is: Option 1, in case of single contract: {price}</>],
+          ["d", <>The discounts offered and the methodology for their application for subject contract are: {s.discount.trim() ? <b>{s.discount}</b> : <b>None</b>}</>],
+          ["e", <>Our bid shall be valid for a period of <b>{s.validityDays || "___"}</b> days from the date fixed for the bid submission deadline in accordance with the Bidding Documents, and it shall remain binding upon us and may be accepted at any time before the expiration of that period;</>],
+          ["f", "If our bid is accepted, we commit to obtain a performance security in accordance with the Bidding Document;"],
+          ["g", <>We have paid, or will pay the following commissions, gratuities, or fees with respect to the bidding process or execution of the Contract:<sup>5</sup></>],
+        ]}
+      />
+      <table className="my-2 ml-7 w-[calc(100%-1.75rem)] border-collapse text-[12px]">
+        <thead><tr>{["Name of Recipient", "Address", "Reason", "Amount"].map((h) => <th key={h} className="border border-black bg-slate-100 p-1.5 text-left font-bold">{h}</th>)}</tr></thead>
+        <tbody>
+          {comm ? <tr className="h-8"><td className="border border-black p-1.5" colSpan={4}>{comm}</td></tr> : <tr className="h-8"><td className="border border-black p-1.5 text-center font-bold" colSpan={4}>None</td></tr>}
+        </tbody>
+      </table>
+      <Items
+        items={[
+          ["h", "We understand that this bid, together with your written acceptance thereof included in your notification of award, shall constitute a binding contract between us, until a formal contract is prepared and executed;"],
+          ["i", "We understand that you are not bound to accept the bid closest to the Average Bid Price or any other bid that you may receive; and"],
           ["j", "We declare that we are solely responsible for the authenticity of the documents submitted by us."],
           ["k", "We agree to permit the Employer/DP or its representative to inspect our accounts and records and other documents relating to the bid submission and to have them audited by auditors appointed by the Employer."],
         ]}
       />
-      <Sign sig={rep.signature} name={rep.signatory} capacity={rep.designation + (s.bidderType === "jv" ? " (JV Representative)" : "")} on={bidderName(s)} />
+      <Sign sig={rep.signature} stamp={rep.stamp} name={rep.signatory} capacity={rep.designation + (s.bidderType === "jv" ? " (JV Representative)" : "")} on={bidderName(s)} />
       <p className="mt-4">Date: <Blank v={fmtDate(s.bidDate)} /></p>
+      <p className="mt-3 border-t border-black pt-1 text-[10px]"><sup>5</sup> If none has been paid or is to be paid, indicate &ldquo;None&rdquo;.</p>
     </Page>
   );
 }
@@ -119,7 +145,7 @@ export function LetterOfPriceBid({ s }: P) {
 export function LetterOfBid({ s }: P) {
   const rep = lead(s);
   const price =
-    s.priceMode === "boq"
+    s.priceMode === "boq" || s.sbd === "nq"
       ? <>The total price of our Bid, excluding any discounts offered in item (d) below is: As per BOQ.</>
       : <>The total price of our Bid, excluding any discounts offered in item (d) below is: <b>NRs. {s.priceFigures || "________"}</b> ({s.priceWords || "in words"}).</>;
   return (
@@ -149,7 +175,7 @@ export function LetterOfBid({ s }: P) {
           ["r", "We are solely responsible for the authenticity of the documents submitted by us. If any document/information is found to be concealed at a later date, we shall accept any legal actions by the Employer."],
         ]}
       />
-      <Sign sig={rep.signature} name={rep.signatory} capacity={rep.designation} on={bidderName(s)} />
+      <Sign sig={rep.signature} stamp={rep.stamp} name={rep.signatory} capacity={rep.designation} on={bidderName(s)} />
     </Page>
   );
 }
@@ -178,7 +204,7 @@ export function PowerOfAttorney({ s, i }: P & { i: number }) {
       </p>
       <div className="mt-8 grid grid-cols-2 gap-10">
         <div>
-          <SigLine sig={f.signature} />
+          <SigLine sig={f.signature} stamp={f.stamp} />
           <p className="mt-1">Specimen signature</p>
           <p className="font-semibold">{f.signatory}</p>
           <p>{f.designation}</p>
@@ -209,7 +235,7 @@ export function Declaration({ s, i }: P & { i: number }) {
       <div className="mt-8 space-y-1">
         <p>Name: <b>{f.signatory}</b></p>
         <p>Designation: <b>{f.designation}</b></p>
-        <div className="flex items-end gap-2 pt-4"><span>Signature and stamp:</span><SigLine sig={f.signature} h="h-14" className="w-56" /></div>
+        <div className="flex items-end gap-2 pt-4"><span>Signature and stamp:</span><SigLine sig={f.signature} stamp={f.stamp} h="h-14" className="w-56" /></div>
         <p>For and on behalf of <b>{f.name}</b></p>
       </div>
     </Page>
@@ -218,7 +244,7 @@ export function Declaration({ s, i }: P & { i: number }) {
 
 export function JvAgreement({ s }: P) {
   const [l, ...subs] = s.firms;
-  const label = (i: number) => (i === 0 ? "Lead Partner" : i === 1 ? "Sub Partner" : "Third Partner");
+  const label = (i: number) => (i === 0 ? "Lead Partner" : i === 1 ? "Sub Partner" : i === 2 ? "Third Partner" : "Fourth Partner");
   return (
     <Page letterhead={jvLetterhead(s)}>
       <H>Joint Venture Agreement</H>
@@ -251,14 +277,14 @@ export function JvAgreement({ s }: P) {
       />
       <p className="mt-3 text-justify">This Agreement comes into force from the date of signing and remains enforced until the issuance of the Defect Liability Certificate, if the Contract is awarded to the joint venture.</p>
       <p className="mt-2">IN WITNESS whereof the parties have caused this Agreement to be executed on the day and year first written above.</p>
-      <div className="mt-8 grid grid-cols-2 gap-x-10 gap-y-8">
+      <div className="mt-8 grid gap-x-5" style={{ gridTemplateColumns: `repeat(${Math.min(s.firms.length, 4)}, minmax(0, 1fr))` }}>
         {s.firms.map((f, i) => (
           <div key={i}>
-            <SigLine sig={f.signature} h="h-14" />
-            <p className="mt-1 font-semibold">Binding signature of {label(i)}</p>
-            <p>Name: {f.signatory}</p>
-            <p>Designation: {f.designation}</p>
-            <p className="text-slate-500">M/S {f.name}</p>
+            <SigLine sig={f.signature} stamp={f.stamp} h="h-14" />
+            <p className="mt-1 text-[11px] font-semibold">Binding signature of {label(i)}</p>
+            <p className="text-[11px]">Name: {f.signatory}</p>
+            <p className="text-[11px]">Designation: {f.designation}</p>
+            <p className="text-[11px] text-slate-500">M/S {f.name}</p>
           </div>
         ))}
       </div>
@@ -286,12 +312,12 @@ export function JvPoa({ s }: P) {
         ]}
       />
       <p className="mt-3 text-justify">The firms agree that all aforesaid acts, deeds and things done by the Authorized Representative shall be construed as acts, deeds and things done by each partner.</p>
-      <div className="mt-8 grid grid-cols-2 gap-x-10 gap-y-8">
+      <div className="mt-8 grid gap-x-5" style={{ gridTemplateColumns: `repeat(${Math.min(s.firms.length, 4)}, minmax(0, 1fr))` }}>
         {s.firms.map((f, i) => (
           <div key={i}>
-            <SigLine sig={f.signature} h="h-14" />
-            <p className="mt-1">{f.signatory} ({f.designation})</p>
-            <p className="text-slate-500">M/S {f.name}</p>
+            <SigLine sig={f.signature} stamp={f.stamp} h="h-14" />
+            <p className="mt-1 text-[11px]">{f.signatory} ({f.designation})</p>
+            <p className="text-[11px] text-slate-500">M/S {f.name}</p>
           </div>
         ))}
       </div>
@@ -301,51 +327,62 @@ export function JvPoa({ s }: P) {
 
 export function Eli1({ s }: P) {
   const l = lead(s);
+  const rep = (f: Firm) => [f.signatory, f.designation, f.address, f.phone && `Tel: ${f.phone}`, f.email && `E-mail: ${f.email}`].filter(Boolean).join(", ");
   return (
     <Page letterhead={head(s)}>
+      <p className="mb-2 text-[11px] italic">Bidder&apos;s Qualification: To establish its qualifications to perform the contract in accordance with Section III (Evaluation and Qualification Criteria) the Bidder shall provide the information requested in the corresponding Information Sheets included hereunder.</p>
       <H>Form ELI-1: Bidder&apos;s Information Sheet</H>
       <table className="w-full border-collapse">
+        <thead><tr><th colSpan={2} className="border border-black bg-slate-100 p-1.5 text-center font-bold">Bidder&apos;s Information</th></tr></thead>
         <tbody>
-          {s.bidderType === "jv" && <Row k="Joint Venture name" v={bidderName(s)} />}
-          <Row k="Bidder's legal name" v={s.bidderType === "jv" ? l.name : l.name} />
-          {s.bidderType === "jv" && <Row k="In case of JV, legal name of each partner" v={s.firms.map((f) => f.name).join(", ")} />}
+          <Row k="Bidder's legal name" v={bidderName(s)} />
+          <Row k="In case of JV, legal name of each partner" v={s.bidderType === "jv" ? s.firms.map((f) => f.name).join(", ") : ""} />
           <Row k="Bidder's country of constitution" v={l.country} />
           <Row k="Bidder's year of constitution" v={l.yearOfConstitution} />
           <Row k="Bidder's legal address in country of constitution" v={l.address} />
-          <Row k="Bidder's authorized representative" v={[l.signatory, l.designation, l.address, l.phone && `Tel: ${l.phone}`, l.email].filter(Boolean).join(", ")} />
-          <Row k="Employer SSF No. (mandatory for eligibility)" v={l.ssfNo} />
+          <Row k="Bidder's authorized representative (name, address, telephone numbers, fax numbers, e-mail address)" v={rep(l)} />
+          <Row k="Employer SSF No.: (mandatory for Eligibility)" v={l.ssfNo} />
         </tbody>
       </table>
-      <p className="mt-4 font-semibold">Attached are copies of the following original documents:</p>
+      <p className="mt-4 text-center font-semibold">Attached are copies of the following original documents.</p>
       <ol className="mt-1 list-inside list-decimal space-y-1">
         <li>In case of single entity, articles of incorporation or constitution of the legal entity named above, in accordance with ITB 4.1 and 4.2.</li>
-        <li>Authorization to represent the firm or JV named above, in accordance with ITB 20.2.</li>
+        <li>Authorization to represent the firm or JV named in above, in accordance with ITB 20.2.</li>
         <li>In case of JV, letter of intent to form JV or JV agreement, in accordance with ITB 4.1.</li>
-        <li>In case of a government-owned entity, any additional documents required to comply with ITB 4.5.</li>
+        <li>In case of a government-owned entity, any additional documents not covered under 1 above required to comply with ITB 4.5.</li>
       </ol>
     </Page>
   );
 }
 
 export function Eli2({ s }: P) {
+  const rep = (f: Firm) => [f.signatory, f.designation, f.address, f.phone && `Tel: ${f.phone}`, f.email && `E-mail: ${f.email}`].filter(Boolean).join(", ");
   return (
-    <Page letterhead={head(s)}>
-      <H>Form ELI-2: JV Information Sheet</H>
-      <p className="mb-3">Joint Venture name: <b>{bidderName(s)}</b></p>
+    <>
       {s.firms.map((f, i) => (
-        <table key={i} className="mb-5 w-full border-collapse">
-          <caption className="mb-1 text-left font-semibold">Partner {i + 1}{i === 0 ? " (Lead)" : ""}</caption>
-          <tbody>
-            <Row k="Partner's legal name" v={f.name} />
-            <Row k="Country of constitution" v={f.country} />
-            <Row k="Year of constitution" v={f.yearOfConstitution} />
-            <Row k="Legal address" v={f.address} />
-            <Row k="Authorized representative" v={[f.signatory, f.designation, f.phone && `Tel: ${f.phone}`, f.email].filter(Boolean).join(", ")} />
-            <Row k="Share in the JV" v={f.sharePercent && `${f.sharePercent}%`} />
-          </tbody>
-        </table>
+        <Page key={i} letterhead={head(s)}>
+          <H>Form ELI-2: JV Information Sheet</H>
+          <p className="mb-2 italic">Each member of a JV must fill in this form</p>
+          <table className="w-full border-collapse">
+            <thead><tr><th colSpan={2} className="border border-black bg-slate-100 p-1.5 text-center font-bold">JV / Specialist Subcontractor Information</th></tr></thead>
+            <tbody>
+              <Row k="Bidder's legal name" v={bidderName(s)} />
+              <Row k="JV Partner's or Subcontractor's legal name" v={f.name} />
+              <Row k="JV Partner's or Subcontractor's country of constitution" v={f.country} />
+              <Row k="JV Partner's or Subcontractor's year of constitution" v={f.yearOfConstitution} />
+              <Row k="JV Partner's or Subcontractor's legal address in country of constitution" v={f.address} />
+              <Row k="JV Partner's or Subcontractor's authorized representative information (name, address, telephone numbers, fax numbers, e-mail address)" v={rep(f)} />
+            </tbody>
+          </table>
+          <p className="mt-4 font-semibold">Attached are copies of the following original documents.</p>
+          <ol className="mt-1 list-inside list-decimal space-y-1">
+            <li>Articles of incorporation or constitution of the legal entity named above, in accordance with ITB 4.1 and 4.2.</li>
+            <li>Authorization to represent the firm named above, in accordance with ITB 20.2.</li>
+            <li>In the case of government-owned entity, documents establishing legal and financial autonomy and compliance with commercial law, in accordance with ITB 4.5.</li>
+          </ol>
+        </Page>
       ))}
-    </Page>
+    </>
   );
 }
 

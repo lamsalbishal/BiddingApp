@@ -27,7 +27,7 @@ function Addressee({ s }: P) {
 function SignBlock({ f }: { f: Firm }) {
   return (
     <div className="mt-8 w-64">
-      <SigLine sig={f.signature} h="h-14" />
+      <SigLine sig={f.signature} stamp={f.stamp} h="h-14" />
       <p className="font-semibold">{f.signatory}</p>
       <p>({f.designation})</p>
     </div>
@@ -42,16 +42,14 @@ export function Eli3({ s, i }: F) {
   const rows = f.participation.length ? f.participation : Array.from({ length: 4 }, () => null);
   return (
     <Page letterhead={head(s, f)}>
-      <Dated s={s} />
-      <H>Form ELI-3: Bidder&apos;s Running Contracts</H>
-      <p className="mb-2 text-[11px] italic">
-        Each member of a JV must fill in this form. * Mention GoN funded, DP funded or other PE funded. ** Mention &ldquo;Yet to sign&rdquo; if the contract is not signed, &ldquo;Running&rdquo; if signed and running, and &ldquo;Substantially completed&rdquo; if a taking over certificate has been issued. *** Insert date of issuance of the taking over certificate. Works contracts tendered or accepted before 2078-12-03 BS, works with an approved work acceptance report (Rule 117 of PPR), and foreign-assisted works are not counted.
-      </p>
+      <H>Form ELI-3: Bidder&apos;s Running Contracts<sup>8</sup></H>
+      <p className="mb-2 italic">Each member of a JV must fill in this form</p>
       <p className="mb-2">Bidder: <b>{f.name}</b></p>
       <table className="w-full border-collapse text-[11.5px]">
         <thead>
+          <tr><th colSpan={6} className={th + " text-center"}>Bidder&apos;s Running Contracts</th></tr>
           <tr>
-            {["Name of office", "Contract identification no.", "Source of fund*", "Date of issuance of Letter of Acceptance", "Status of contract**", "Date of taking over certificate***"].map((h) => (
+            {["Name of office", "Contract Identification no.", "Source of Fund*", "Date of issuance of Letter of Acceptance", "Status of contract**", "Date of Issuance of Taking Over Certificate***"].map((h) => (
               <th key={h} className={th}>{h}</th>
             ))}
           </tr>
@@ -65,6 +63,15 @@ export function Eli3({ s, i }: F) {
           ))}
         </tbody>
       </table>
+      <div className="mt-3 space-y-1 text-[11px]">
+        <p>* Mention GON funded or DP funded or Other PE (Insert name) funded</p>
+        <p>** Mention &quot;Yet to sign&quot; if contract is not signed, &quot;Running&quot; if contract has been signed and contract is running and &quot;Substantially completed&quot; if taking over certificate has been issued.</p>
+        <p>*** Insert date of issuance of taking over certificate if the awarded contract has been substantially completed and taking over certificate has been issued.</p>
+        <p className="pt-2"><sup>8</sup> Note: Following Procurement of Works contracts shall not be counted for this purpose</p>
+        <p>a) The works for which tender were invited or contracts accepted before 2078-12-03 B.S (March 17, 2022 A.D).</p>
+        <p>b) The works for which tender have been invited and contracts accepted after 2078-12-03 B.S (March 17, 2022 A.D) but the work acceptance report has been approved according to Rule 117 of PPR.</p>
+        <p>c) The works for which tenders were invited or contracts accepted under all types of foreign assistance</p>
+      </div>
       <SignBlock f={f} />
     </Page>
   );
@@ -77,13 +84,14 @@ export function Lit1({ s, i }: F) {
     <Page letterhead={head(s, f)}>
       <Dated s={s} />
       <H>Form LIT-1: Pending Litigation</H>
-      <p className="mb-3 italic">Each member of a JV must fill in this form.</p>
+      <p className="mb-2 italic">Each member of a JV must fill in this form</p>
       <p className="mb-3">Bidder: <b>{f.name}</b></p>
+      <p className="mb-2 text-center font-bold">Pending Litigation</p>
       <p className="mb-2">{none ? "☑" : "☐"} No pending litigation in accordance with Criteria 2.2 of Section III (Evaluation and Qualification Criteria).</p>
       <p className="mb-3">{none ? "☐" : "☑"} Pending litigation in accordance with Criteria 2.2 of Section III (Evaluation and Qualification Criteria).</p>
       <table className="w-full border-collapse">
         <thead>
-          <tr>{["Year", "Matter in dispute", "Value of pending claim in NRs", "Value of pending claim as % of net worth"].map((h) => <th key={h} className={th}>{h}</th>)}</tr>
+          <tr>{["Year", "Matter in Dispute", "Value of Pending Claim in NRS", "Value of Pending Claim as a Percentage on Net Worth"].map((h) => <th key={h} className={th}>{h}</th>)}</tr>
         </thead>
         <tbody>
           {none ? (
@@ -138,10 +146,10 @@ export function Fin1({ s, i }: F) {
   return (
     <Page letterhead={head(s, f)}>
       <FinHead s={s} f={f} title="Form FIN-1: Financial Situation" note="Each Bidder or member of a JV must fill in this form." />
-      <p className="mb-2 font-semibold">Financial data for previous 3 years [in NRs]</p>
+      <p className="mb-2 text-center font-bold">Financial Data for Previous 3 Years [in NRS]</p>
       <table className="w-full border-collapse text-[12px]">
         <thead>
-          <tr><th className={th}>&nbsp;</th>{Y.map((y, k) => <th key={k} className={th + " text-right"}>Year {k + 1}: {y.label}</th>)}</tr>
+          <tr><th className={th}>&nbsp;</th>{Y.map((y, k) => <th key={k} className={th + " text-right"}>Year {k + 1} : {y.label}</th>)}</tr>
         </thead>
         <tbody>
           <tr><td className={td + " font-bold"} colSpan={4}>Information from Balance Sheet</td></tr>
@@ -175,10 +183,11 @@ export function Fin2({ s, i }: F) {
     <Page letterhead={head(s, f)}>
       <FinHead s={s} f={f} title="Form FIN-2: Average Annual Construction Turnover" note="Each Bidder or member of a JV must fill in this form." />
       <p className="mb-3 text-justify">The information supplied should be the Annual Turnover of the Bidder or each member of a JV in terms of the amounts billed to clients for each year for work in progress or completed, in NRs, at the end of the period reported.</p>
-      <p className="mb-2 font-semibold">Annual Turnover Data for the Last 10 Years (construction only)</p>
+      <p className="mb-0 text-center font-bold">Annual Turnover Data for the Last 10 Years</p>
+      <p className="mb-2 text-center font-bold">(Construction only)</p>
       <table className="w-full border-collapse text-[12px]">
         <thead>
-          <tr>{["Year", "Total amount without index", "Index", "Total amount with index"].map((h, k) => <th key={h} className={th + (k ? " text-right" : "")}>{h}</th>)}</tr>
+          <tr>{["Year", "Amount (NRS), without index", "Index", "Amount (NRS), with index"].map((h, k) => <th key={h} className={th + (k ? " text-right" : "")}>{h}</th>)}</tr>
         </thead>
         <tbody>
           {f.turnover.map((r, k) => (
@@ -190,7 +199,7 @@ export function Fin2({ s, i }: F) {
             </tr>
           ))}
           <tr className="font-bold">
-            <td className={td} colSpan={3}>Average Annual Construction Turnover (best three years within the last 10 years)</td>
+            <td className={td} colSpan={3}>Average Annual Construction Turnover (Best three years within the last 10 years)</td>
             <td className={td + " text-right"}>{money(avg)}</td>
           </tr>
         </tbody>
@@ -209,7 +218,7 @@ export function Fin3({ s, i }: F) {
       <FinHead s={s} f={f} title="Form FIN-3: Financial Resources" />
       <p className="mb-3 text-justify">Specify proposed sources of financing, such as liquid assets, unencumbered real assets and other financial means, net of current commitments, available to meet the total construction cash flow demands of the subject contract or contracts as indicated in Section III (Evaluation and Qualification Criteria).</p>
       <table className="w-full border-collapse">
-        <thead><tr><th className={th + " w-12"}>No.</th><th className={th}>Source of financing</th><th className={th + " text-right"}>Amount (in NRs)</th></tr></thead>
+        <thead><tr><th colSpan={3} className={th + " text-center"}>Financial Resources</th></tr><tr><th className={th + " w-12"}>No.</th><th className={th}>Source of financing</th><th className={th + " text-right"}>Amount (in NRS)</th></tr></thead>
         <tbody>
           <tr><td className={td}>1</td><td className={td}>Working capital (taken from FIN-1)</td><td className={td + " text-right"}>{money(wc)}</td></tr>
           <tr><td className={td}>2</td><td className={td}>Credit line</td><td className={td + " text-right"}>{money(cl)}</td></tr>
@@ -229,9 +238,10 @@ export function Fin4({ s }: P) {
     <Page letterhead={head(s, { ...lead(s), name: bidderName(s) })}>
       <Dated s={s} />
       <H>Form FIN-4: Bid Capacity</H>
+      <p className="mb-2 italic">Each Bidder or member of a JV must fill in this form</p>
       <table className="w-full border-collapse text-[12px]">
         <thead>
-          <tr>{["S.N.", "Name of Bidder", "PAN No.", "A, in million", "B, in million", "Bid capacity, in million"].map((h) => <th key={h} className={th}>{h}</th>)}</tr>
+          <tr>{["SN", "Name of Bidder", "Pan No.", "A, in Million", "B, in Million", "Bid Capacity, in Million"].map((h) => <th key={h} className={th}>{h}</th>)}</tr>
         </thead>
         <tbody>
           {firms.map((f, k) => (
@@ -246,10 +256,10 @@ export function Fin4({ s }: P) {
       </table>
       <div className="mt-4 space-y-1 text-[12px]">
         <p className="font-semibold">Bid Capacity = [(5 × A) − B]</p>
-        <p>A = Average annual turnover of the best three years out of the last ten fiscal years.</p>
-        <p>B = Annual value of the existing commitments and works (ongoing) to be completed, calculated from FIN-5.</p>
+        <p>A = Average Annual Turnover of best three years out of last ten fiscal years.</p>
+        <p>B = Annual Value of the existing commitments and works (ongoing) to be completed, calculated from FIN-4.</p>
       </div>
-      <p className="mt-6 text-base font-bold">Total Bid Capacity in million: NRs. {money(total)} Million</p>
+      <p className="mt-6 text-base font-bold">Total Bid Capacity: NRs. {money(total)} Million</p>
       <SignBlock f={lead(s)} />
     </Page>
   );
@@ -263,13 +273,14 @@ export function Fin5({ s, i }: F) {
       <FinHead
         s={s}
         f={f}
-        title="Form FIN-5: Current Contract Commitments / Works in Progress"
+        title="Form FIN- 5: Current Contract Commitments / Works in Progress"
         note="Bidders and each partner to a JV should provide information on their current commitments on all contracts that have been awarded, or for which a letter of intent or acceptance has been received, or for contracts approaching completion but for which an unqualified, full completion certificate has yet to be issued."
       />
+      <p className="mb-1 text-center font-bold">Current Contract Commitments (For Calculation of B with reference of FIN-3)</p>
       <table className="w-full border-collapse text-[10.5px]">
         <thead>
           <tr>
-            {["S.N.", "Name of contract", "Contractor", "Employer's contact address", "Share % (a)", "Contract amount, NRs million (b)", "Contract date (c)", "Duration, months (d)", "Outstanding works, NRs million (e)", "Est. months to complete (f)"].map((h) => (
+            {["No.", "Name of Contract", "Name of the Contractor/s", "Employer's Contact Address, Tel, Fax", "Contract Share in % (a)", "Contract Amount in Millions (b)", "Contract Date (yyyy-mm) (c)", "Initial or Revised Contract Duration (months) (d)", "Value of outstanding works [In Millions, NRS]# (e)", "Estimated Time in Month to Complete the outstanding works (f) = (c) + (d) – Date of Invitation of Bid (f)"].map((h) => (
               <th key={h} className={th}>{h}</th>
             ))}
           </tr>
@@ -284,9 +295,9 @@ export function Fin5({ s, i }: F) {
           ))}
         </tbody>
       </table>
-      <p className="mt-3 text-[11px]"># Outstanding works means Contract Price (excluding VAT) minus work evaluated by the Employer till the reference date. The bidder shall submit relevant documentary evidence to substantiate the facts and figures.</p>
-      <p className="mt-1 text-[11px]">Note 1: B = Σ (e × a ÷ f) × 12. If (f) is less than 12, the value of (f) shall be taken as 12.</p>
-      <p className="mt-1 text-[11px]">Note 2: If the initial or revised contract date has run out with respect to the date of invitation of bid, the estimated time to complete the outstanding works shall be taken as 12 months.</p>
+      <p className="mt-3 text-[11px]"># The Outstanding Works means Contract Price (excluding Vat) minus Work Evaluated by Employer till the reference date. Bidder shall have to submit the relevant documentary evidence to substantiate the facts/figures.</p>
+      <p className="mt-1 text-[11px]">Note 1: “B” shall be calculated as B = Σ [(e × a) ÷ f] × 12. If (f) is less than 12, then value of (f) shall be taken as 12.</p>
+      <p className="mt-1 text-[11px]">Note 2: If Initial or Revised Contract Date is run out with respect to Date of Invitation of Bid, the Estimated Time in Month to Complete the outstanding works shall be taken equal to 12 months.</p>
       <p className="mt-3 font-semibold">B (this bidder) = {money(commitmentsB(f))} million</p>
       <SignBlock f={f} />
     </Page>
@@ -306,7 +317,7 @@ export function Mobilization({ s }: P) {
       <div className="mt-8 space-y-1">
         <p>Name: <b>{f.signatory}</b></p>
         <p>In the capacity of: <b>{f.designation}</b></p>
-        <div className="flex items-end gap-2 pt-2"><span>Signed:</span><SigLine sig={f.signature} h="h-14" className="w-56" /></div>
+        <div className="flex items-end gap-2 pt-2"><span>Signed:</span><SigLine sig={f.signature} stamp={f.stamp} h="h-14" className="w-56" /></div>
         <p>Duly authorized to sign the Bid for and on behalf of <b>{bidderName(s)}</b></p>
       </div>
     </Page>
@@ -344,7 +355,7 @@ export function Method({ s }: P) {
       <div className="mt-8 space-y-1">
         <p>Name: <b>{f.signatory}</b></p>
         <p>In the capacity of: <b>{f.designation}</b></p>
-        <div className="flex items-end gap-2 pt-2"><span>Signed:</span><SigLine sig={f.signature} h="h-14" className="w-56" /></div>
+        <div className="flex items-end gap-2 pt-2"><span>Signed:</span><SigLine sig={f.signature} stamp={f.stamp} h="h-14" className="w-56" /></div>
         <p>Duly authorized to sign the Bid for and on behalf of <b>{bidderName(s)}</b></p>
       </div>
     </Page>

@@ -22,6 +22,7 @@ export function renderDoc(id: string, s: BidState) {
   if (id === "per1") return <B.Per1 s={s} />;
   if (id.startsWith("per2-")) return <B.Per2 s={s} i={Number(id.slice(5))} />;
   if (id === "equ") return <B.Equ s={s} />;
+  if (id.startsWith("equ-")) return <B.Equ s={s} i={Number(id.slice(4))} />;
   if (id.startsWith("exp1-")) return <B.Exp1 s={s} i={Number(id.slice(5))} />;
   if (id.startsWith("exp2a-") || id.startsWith("exp2b-")) {
     const [, f, k] = id.split("-");

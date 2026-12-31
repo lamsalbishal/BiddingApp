@@ -37,7 +37,7 @@ export const SBD_INFO: Record<BidState["sbd"], { label: string; sub: string }> =
 
 export function buildPackage(s: BidState): EnvelopeDef[] {
   const jv = s.bidderType === "jv";
-  const n = jv ? Math.min(s.firms.length, 3) : 1;
+  const n = jv ? Math.min(s.firms.length, 4) : 1;
   const idx = Array.from({ length: n }, (_, i) => i);
   const per = (id: string, title: string) => idx.map((i) => ({ id: `${id}-${i}`, title: `${title}${jv ? ` (Partner ${i + 1})` : ""}` }));
   const full = s.sbd !== "nq"; // forms for qualification (financial, litigation, experience)
@@ -63,18 +63,19 @@ export function buildPackage(s: BidState): EnvelopeDef[] {
     ...per("eli3", "Form ELI-3: Bidder's Running Contracts"),
   ];
 
-  const proposal: DocDef[] = [
+  const proposal: DocDef[] = s.sbd === "nq" ? [] : [
     { id: "mobil", title: "Mobilization Schedule" },
     { id: "siteorg", title: "Site Organisation Chart" },
     { id: "method", title: "Method Statement" },
     ...(two || s.sbd === "q" ? [{ id: "per1", title: "Form PER-1: Proposed Personnel" }, ...s.personnel.map((p, i) => ({ id: `per2-${i}`, title: `Form PER-2: ${p.name || `Person ${i + 1}`}` }))] : []),
-    ...(two ? [{ id: "equ", title: "Form EQU: Equipment" }] : []),
+    ...(two ? (s.equipment.length ? s.equipment.map((e, i) => ({ id: `equ-${i}`, title: `Form EQU: ${e.type || `Item ${i + 1}`}` })) : [{ id: "equ", title: "Form EQU: Equipment" }]) : []),
   ];
 
+  const litigation: DocDef[] = per("lit1", "Form LIT-1: Pending Litigation");
   const qualification: DocDef[] = full
     ? [
         { id: "fraud", title: "Letter of Declaration" },
-        ...per("lit1", "Form LIT-1: Pending Litigation"),
+        ...litigation,
         ...per("fin1", "Form FIN-1: Financial Situation"),
         ...per("fin2", "Form FIN-2: Average Annual Turnover"),
         ...per("fin3", "Form FIN-3: Financial Resources"),
@@ -105,7 +106,7 @@ export function buildPackage(s: BidState): EnvelopeDef[] {
         id: "env-1",
         title: "Single Envelope",
         subtitle: s.sbd === "q" ? "NCB 1S1E with qualification" : "NCB 1S1E without qualification",
-        docs: [{ id: "lob", title: "Letter of Bid" }, ...adj, ...sec, ...poaDocs, ...proposal, ...eli, ...qualification],
+        docs: [{ id: "lob", title: "Letter of Bid" }, ...adj, ...sec, ...poaDocs, ...proposal, ...eli, ...(full ? qualification : litigation)],
         attach: [
           { id: "a-boq", label: "Priced Bill of Quantities (BOQ)" },
           { id: "a-sec", label: "Original bid security from the bank" },
@@ -147,6 +148,6 @@ export function missing(s: BidState): string[] {
     if (!f.name.trim()) m.push(p + "firm name");
     if (!f.signatory.trim()) m.push(p + "signatory name");
   });
-  if (s.priceMode === "amount" && !s.priceFigures.trim()) m.push("Bid price");
+  if (s.sbd !== "nq" && s.priceMode === "amount" && !s.priceFigures.trim()) m.push("Bid price");
   return m;
 }

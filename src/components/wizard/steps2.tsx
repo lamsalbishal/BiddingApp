@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { Award, ClipboardList, HardHat, ImageUp, Landmark, Plus, Scale, Trash2, TrendingUp, Truck, Wallet } from "lucide-react";
 import { useBid } from "@/lib/store";
 import { avgTurnover, bidCapacity, commitmentsB, money, netWorth, workingCapital } from "@/lib/fin";
-import { emptyEquip, emptyExp1, emptyExp2, emptyPerson, FinYear } from "@/lib/types";
+import { emptyEquip, emptyExp1, emptyExp2, emptyJob, emptyPerson, FinYear } from "@/lib/types";
 import { Card, Field } from "./fields";
 
 function FirmTabs({ idx, setIdx }: { idx: number; setIdx: (i: number) => void }) {
@@ -142,6 +142,10 @@ export function StepContracts() {
         </div>
       </Card>
 
+      <Card title="LIT-1: Pending litigation" sub="Leave empty if none" icon={Scale}>
+        <Field label="Describe pending litigation (year, matter, value)" value={f.litigation} onChange={(v) => s.setFirm(i, { litigation: v })} placeholder="Empty means: no pending litigation" />
+      </Card>
+
       {s.sbd !== "nq" && (
         <>
       <Card title="FIN-5: Current commitments" sub="Ongoing contracts (drives B in FIN-4)" icon={Wallet} action={<button onClick={() => s.addCommitment(i)} className={add}><Plus size={14} /> Add</button>}>
@@ -166,9 +170,6 @@ export function StepContracts() {
         </div>
       </Card>
 
-      <Card title="LIT-1: Pending litigation" sub="Leave empty if none" icon={Scale}>
-        <Field label="Describe pending litigation (year, matter, value)" value={f.litigation} onChange={(v) => s.setFirm(i, { litigation: v })} placeholder="Empty means: no pending litigation" />
-      </Card>
 
       <Card title="EXP-1: General construction experience" sub="Contracts this firm has executed" icon={Award} action={<button onClick={() => s.editFirm(i, (ff) => ({ experience: [...ff.experience, emptyExp1()] }))} className={add}><Plus size={14} /> Add</button>}>
         {f.experience.length === 0 && <p className="text-sm text-slate-500">None added. The form prints empty rows.</p>}
@@ -256,9 +257,23 @@ export function StepTechnical() {
                   <Field label="E-mail" value={r.email} onChange={(v) => up({ email: v })} />
                   <Field label="Job title" value={r.jobTitle} onChange={(v) => up({ jobTitle: v })} />
                   <Field label="Years with employer" value={r.yearsWithEmployer} onChange={(v) => up({ yearsWithEmployer: v })} />
-                  <label className="block sm:col-span-2"><span className="mb-1 block text-xs font-semibold text-slate-700">Professional experience, latest first</span>
-                    <textarea rows={4} value={r.history} onChange={(e) => up({ history: e.target.value })} className="w-full rounded-lg border border-slate-300 p-3 text-sm outline-none focus:border-gov-navy focus:ring-2 focus:ring-gov-navy/20" />
-                  </label>
+                  <Field label="Contact (manager / personnel officer)" value={r.contact ?? ""} onChange={(v) => up({ contact: v })} />
+                  <Field label="Fax" value={r.fax ?? ""} onChange={(v) => up({ fax: v })} />
+                  <div className="sm:col-span-2">
+                    <div className="mb-1 flex items-center justify-between"><span className="text-xs font-semibold text-slate-700">Professional experience, latest first</span>
+                      <button type="button" onClick={() => up({ jobs: [...(r.jobs ?? []), emptyJob()] })} className="flex items-center gap-1 text-xs font-medium text-gov-navy hover:underline"><Plus size={12} /> Add row</button></div>
+                    {(r.jobs ?? []).map((j) => {
+                      const uj = (p: Partial<typeof j>) => up({ jobs: (r.jobs ?? []).map((x) => (x.id === j.id ? { ...x, ...p } : x)) });
+                      return (
+                        <div key={j.id} className="mb-2 grid grid-cols-[80px_80px_1fr_auto] gap-2">
+                          <input placeholder="From" value={j.from} onChange={(e) => uj({ from: e.target.value })} className={cell} />
+                          <input placeholder="To" value={j.to} onChange={(e) => uj({ to: e.target.value })} className={cell} />
+                          <input placeholder="Company, project, position, experience" value={j.desc} onChange={(e) => uj({ desc: e.target.value })} className={cell + " text-left"} />
+                          <button type="button" onClick={() => up({ jobs: (r.jobs ?? []).filter((x) => x.id !== j.id) })} className="text-slate-400 hover:text-red-600" aria-label="Remove"><Trash2 size={14} /></button>
+                        </div>
+                      );
+                    })}
+                  </div>
                   <button onClick={() => s.edit((st) => ({ personnel: st.personnel.filter((x) => x.id !== r.id) }))} className="flex items-center gap-1 text-xs text-slate-500 hover:text-red-600 sm:col-span-2"><Trash2 size={13} /> Remove person</button>
                 </div>
               );
@@ -269,16 +284,40 @@ export function StepTechnical() {
       {s.sbd === "2e" && (
         <Card title="EQU: Key equipment" sub="Equipment under bidder's ownership" icon={Truck} action={<button onClick={() => s.edit((st) => ({ equipment: [...st.equipment, emptyEquip()] }))} className="flex items-center gap-1 text-sm font-medium text-gov-navy hover:underline"><Plus size={14} /> Add</button>}>
           {s.equipment.length === 0 && <p className="text-sm text-slate-500">None added.</p>}
-          <div className="space-y-2">
+          <div className="space-y-3">
             {s.equipment.map((r) => {
               const up = (p: Partial<typeof r>) => s.edit((st) => ({ equipment: st.equipment.map((x) => (x.id === r.id ? { ...x, ...p } : x)) }));
+              const hired = r.kind === "hired";
               return (
-                <div key={r.id} className="grid grid-cols-[1.6fr_.7fr_.7fr_.7fr_auto] gap-2">
-                  <input placeholder="Type and characteristics" value={r.type} onChange={(e) => up({ type: e.target.value })} className={cell + " text-left"} />
-                  <input placeholder="Owned" value={r.owned} onChange={(e) => up({ owned: e.target.value })} className={cell} />
-                  <input placeholder="Engaged" value={r.engaged} onChange={(e) => up({ engaged: e.target.value })} className={cell} />
-                  <input placeholder="Proposed" value={r.proposed} onChange={(e) => up({ proposed: e.target.value })} className={cell} />
-                  <button onClick={() => s.edit((st) => ({ equipment: st.equipment.filter((x) => x.id !== r.id) }))} className="text-slate-400 hover:text-red-600" aria-label="Remove"><Trash2 size={14} /></button>
+                <div key={r.id} className="grid gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-2">
+                  <Field className="sm:col-span-2" label="Equipment type and characteristics" value={r.type} onChange={(v) => up({ type: v })} />
+                  <label className="block"><span className="mb-1 block text-xs font-semibold text-slate-700">Table</span>
+                    <select value={r.kind ?? "owned"} onChange={(e) => up({ kind: e.target.value as "owned" | "hired", source: e.target.value === "hired" ? "Rented" : "Owned" })} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option value="owned">(i) Bidder&apos;s ownership</option><option value="hired">(ii) Leased / hired</option></select>
+                  </label>
+                  <label className="block"><span className="mb-1 block text-xs font-semibold text-slate-700">Source</span>
+                    <select value={r.source ?? "Owned"} onChange={(e) => up({ source: e.target.value as NonNullable<typeof r.source> })} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option>Owned</option><option>Rented</option><option>Leased</option><option>Specially manufactured</option></select>
+                  </label>
+                  <Field label={hired ? "Total nos. under lease/hire provider" : "Total nos. under bidder's ownership"} value={r.owned} onChange={(v) => up({ owned: v })} />
+                  <Field label="Engaged / committed for other contracts" value={r.engaged} onChange={(v) => up({ engaged: v })} />
+                  <Field label="Nos. proposed for this contract" value={r.proposed} onChange={(v) => up({ proposed: v })} />
+                  <Field label="Name of manufacturer" value={r.maker ?? ""} onChange={(v) => up({ maker: v })} />
+                  <Field label="Model and power rating" value={r.model ?? ""} onChange={(v) => up({ model: v })} />
+                  <Field label="Capacity" value={r.capacity ?? ""} onChange={(v) => up({ capacity: v })} />
+                  <Field label="Year of manufacture" value={r.year ?? ""} onChange={(v) => up({ year: v })} />
+                  <Field label="Current location" value={r.location ?? ""} onChange={(v) => up({ location: v })} />
+                  <Field label="Details of current commitments" value={r.commitments ?? ""} onChange={(v) => up({ commitments: v })} />
+                  {(hired || (r.source && r.source !== "Owned")) && (
+                    <>
+                      <Field label="Owner name" value={r.ownerName ?? ""} onChange={(v) => up({ ownerName: v })} />
+                      <Field label="Owner address" value={r.ownerAddress ?? ""} onChange={(v) => up({ ownerAddress: v })} />
+                      <Field label="Owner telephone" value={r.ownerPhone ?? ""} onChange={(v) => up({ ownerPhone: v })} />
+                      <Field label="Contact name and title" value={r.ownerContact ?? ""} onChange={(v) => up({ ownerContact: v })} />
+                      <Field label="Owner fax" value={r.ownerFax ?? ""} onChange={(v) => up({ ownerFax: v })} />
+                      <Field label="Owner e-mail" value={r.ownerEmail ?? ""} onChange={(v) => up({ ownerEmail: v })} />
+                      <Field className="sm:col-span-2" label="Rental / lease / manufacture agreement details" value={r.agreements ?? ""} onChange={(v) => up({ agreements: v })} />
+                    </>
+                  )}
+                  <button onClick={() => s.edit((st) => ({ equipment: st.equipment.filter((x) => x.id !== r.id) }))} className="flex items-center gap-1 text-xs text-slate-500 hover:text-red-600 sm:col-span-2"><Trash2 size={13} /> Remove item</button>
                 </div>
               );
             })}

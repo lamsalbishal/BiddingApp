@@ -41,7 +41,10 @@ export function mergeState(p: Partial<BidState> | null | undefined): BidState {
   const base = initial();
   if (!p) return base;
   const firms = (p.firms?.length ? p.firms : base.firms).map((f) => ({ ...emptyFirm(), ...f }));
-  return { ...base, ...p, firms } as BidState;
+  const out = { ...base, ...p, firms } as BidState;
+  // the "with qualification" option was removed; fold old drafts into the no-qualification type
+  if ((out.sbd as string) === "q") out.sbd = "nq";
+  return out;
 }
 
 const KEYS = Object.keys(initial()) as (keyof BidState)[];
@@ -84,7 +87,7 @@ export const useBid = create<BidState & Actions>()(
         })),
       setFirm: (i, patch) =>
         set((s) => ({ firms: s.firms.map((f, idx) => (idx === i ? { ...f, ...patch } : f)) })),
-      addFirm: () => set((s) => (s.firms.length >= 3 ? s : { firms: [...s.firms, emptyFirm()] })),
+      addFirm: () => set((s) => (s.firms.length >= 4 ? s : { firms: [...s.firms, emptyFirm()] })),
       removeFirm: (i) => set((s) => (s.firms.length <= 2 ? s : { firms: s.firms.filter((_, k) => k !== i) })),
       editFirm: (i, fn) =>
         set((s) => ({ firms: s.firms.map((f, k) => (k === i ? { ...f, ...fn(f) } : f)) })),

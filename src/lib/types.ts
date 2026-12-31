@@ -6,8 +6,18 @@ export interface Person {
   id: string; name: string; position: string; qualification: string; totalExp: string; similarExp: string;
   dob: string; employer: string; employerAddress: string; phone: string; email: string; jobTitle: string;
   yearsWithEmployer: string; history: string;
+  contact?: string; fax?: string; jobs?: Job[];
 }
-export interface Equip { id: string; type: string; owned: string; engaged: string; proposed: string }
+export interface Job { id: string; from: string; to: string; desc: string }
+export interface Equip {
+  id: string; type: string; owned: string; engaged: string; proposed: string;
+  /** "owned" fills table (i), "hired" fills table (ii) */
+  kind?: "owned" | "hired";
+  maker?: string; model?: string; capacity?: string; year?: string; status?: string; location?: string; commitments?: string;
+  source?: "Owned" | "Rented" | "Leased" | "Specially manufactured";
+  ownerName?: string; ownerAddress?: string; ownerPhone?: string; ownerContact?: string; ownerFax?: string; ownerEmail?: string; agreements?: string;
+}
+export interface AdjMat { id: string; material: string; unit: string; base: string; source: string }
 export interface Exp1 { id: string; from: string; to: string; year: string; contract: string; role: string }
 export interface Exp2 {
   id: string; contractId: string; awardDate: string; completionDate: string; role: string; amount: string;
@@ -31,6 +41,8 @@ export interface Firm {
   sharePercent: string;
   /** PNG data URL of the signatory signature, empty if none */
   signature?: string;
+  /** PNG/JPEG data URL of the company seal or stamp */
+  stamp?: string;
   finYears: FinYear[];
   turnover: TurnoverRow[];
   creditLine: string;
@@ -108,6 +120,7 @@ export interface BidState {
   equipment: Equip[];
   adjustEnabled: boolean;
   adjust: AdjRow[];
+  adjustMaterials?: AdjMat[];
   mobilization: string[];
   methodStatement: string;
   orgChart: string;
@@ -169,7 +182,9 @@ export const emptyPerson = (): Person => ({
   id: crypto.randomUUID(), name: "", position: "", qualification: "", totalExp: "", similarExp: "", dob: "", employer: "",
   employerAddress: "", phone: "", email: "", jobTitle: "", yearsWithEmployer: "", history: "",
 });
-export const emptyEquip = (): Equip => ({ id: crypto.randomUUID(), type: "", owned: "", engaged: "", proposed: "" });
+export const emptyEquip = (): Equip => ({ id: crypto.randomUUID(), type: "", owned: "", engaged: "", proposed: "", kind: "owned", source: "Owned" });
+export const emptyJob = (): Job => ({ id: crypto.randomUUID(), from: "", to: "", desc: "" });
+export const emptyAdjMat = (): AdjMat => ({ id: crypto.randomUUID(), material: "", unit: "", base: "", source: "" });
 export const emptyExp1 = (): Exp1 => ({ id: crypto.randomUUID(), from: "", to: "", year: "", contract: "", role: "Contractor" });
 export const emptyExp2 = (): Exp2 => ({
   id: crypto.randomUUID(), contractId: "", awardDate: "", completionDate: "", role: "Contractor", amount: "", sharePct: "",
