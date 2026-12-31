@@ -209,14 +209,17 @@ export function StepContracts() {
                   <select value={r.role} onChange={(e) => up({ role: e.target.value })} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option>Contractor</option><option>Management Contractor</option><option>Subcontractor</option></select>
                 </label>
                 <Field label="Total contract amount (NRs.)" value={r.amount} onChange={(v) => up({ amount: v })} />
-                <Field label="Share % (if JV or subcontractor)" value={r.sharePct} onChange={(v) => up({ sharePct: v })} />
-                <Field label="Share amount" value={r.shareAmount} onChange={(v) => up({ shareAmount: v })} />
+                <p className="text-xs font-semibold text-slate-700 sm:col-span-2">If partner in a JV or subcontractor, participation of total contract amount</p>
+                <Field label="Percent of Total (%)" value={r.sharePct} onChange={(v) => up({ sharePct: v })} />
+                <Field label="Amount" value={r.shareAmount} onChange={(v) => up({ shareAmount: v })} />
                 <Field className="sm:col-span-2" label="Employer name, address, phone, e-mail" value={r.employer} onChange={(v) => up({ employer: v })} />
-                <Field className="sm:col-span-2" label="Similarity to this work (EXP-2a)" value={r.similarity} onChange={(v) => up({ similarity: v })} />
-                <div className="flex items-end gap-2 sm:col-span-2">
-                  <Field className="flex-1" label="Production rates achieved (EXP-2b)" value={r.production} onChange={(v) => up({ production: v })} />
-                  <button onClick={() => s.editFirm(i, (ff) => ({ similar: ff.similar.filter((x) => x.id !== r.id) }))} className="mb-2 text-slate-400 hover:text-red-600" aria-label="Remove"><Trash2 size={16} /></button>
-                </div>
+                <p className="text-xs font-semibold text-slate-700 sm:col-span-2">Description of the similarity in accordance with Criteria 2.4.2 (a) of Section III (EXP-2a)</p>
+                <Field label="Employer's requirement" value={r.similarReq ?? ""} onChange={(v) => up({ similarReq: v })} placeholder="e.g. Construction of Irrigation/River training work of at least 1 contract with value of at least 15.78 million" />
+                <Field label="Your contract's similarity" value={r.similarity} onChange={(v) => up({ similarity: v })} />
+                <p className="text-xs font-semibold text-slate-700 sm:col-span-2">Production rates in key activities (EXP-2b)</p>
+                <Field label="Employer's required production rate" value={r.productionReq ?? ""} onChange={(v) => up({ productionReq: v })} />
+                <Field label="Production rate achieved" value={r.production} onChange={(v) => up({ production: v })} />
+                <button onClick={() => s.editFirm(i, (ff) => ({ similar: ff.similar.filter((x) => x.id !== r.id) }))} className="flex items-center gap-1 text-xs text-slate-500 hover:text-red-600 sm:col-span-2" aria-label="Remove"><Trash2 size={13} /> Remove contract</button>
               </div>
             );
           })}

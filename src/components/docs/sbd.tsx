@@ -192,18 +192,24 @@ export function Exp2({ s, i, k, kind }: F & { k: number; kind: "a" | "b" }) {
       <H>{kind === "a" ? "Form EXP-2(a): Specific Construction Experience" : "Form EXP-2(b): Specific Construction Experience in Key Activities"}</H>
       <p className="mb-2 italic">Fill up one (1) form per contract.</p>
       <p className="mb-2">Bidder: <b>{f.name}</b>. Contract of similar size and nature, contract no. <b>{k + 1}</b> of <b>{total}</b>.</p>
-      <table className="w-full border-collapse text-[12px]">
+      <table className="w-full table-fixed border-collapse text-[12px]">
         <tbody>
-          <tr><td className={td + " w-[40%]"}>Contract identification</td><td className={td}>{c.contractId}</td></tr>
-          <tr><td className={td}>Award date</td><td className={td}>{c.awardDate}</td></tr>
-          <tr><td className={td}>Completion date</td><td className={td}>{c.completionDate}</td></tr>
-          <tr><td className={td}>Role in contract</td><td className={td}>{roles.map((r) => `${c.role === r ? "☑" : "☐"} ${r}`).join("   ")}</td></tr>
-          <tr><td className={td}>Total contract amount</td><td className={td}>NRs. {money(num(c.amount)) || "………"}</td></tr>
-          <tr><td className={td}>If partner in a JV or subcontractor, participation of total contract amount</td><td className={td}>Percent of total: {c.sharePct || "—"}%   Amount: {c.shareAmount || "—"}</td></tr>
-          <tr><td className={td}>Employer&apos;s name, address, telephone/fax, e-mail</td><td className={td + " whitespace-pre-line"}>{c.employer}</td></tr>
+          <tr><td className={td + " w-1/2"}>Contract identification</td><td className={td} colSpan={2}>{c.contractId}</td></tr>
+          <tr><td className={td}>Award date</td><td className={td} colSpan={2}>{c.awardDate}</td></tr>
+          <tr><td className={td}>Completion date</td><td className={td} colSpan={2}>{c.completionDate}</td></tr>
+          <tr><td className={td}>Role in contract</td><td className={td} colSpan={2}>{roles.map((r) => `${c.role === r ? "☑" : "☐"} ${r}`).join("   ")}</td></tr>
+          <tr><td className={td}>Total contract amount</td><td className={td} colSpan={2}>NRs. {money(num(c.amount)) || "………"}</td></tr>
           <tr>
-            <td className={td}>{kind === "a" ? "Description of the similarity in accordance with Criteria 2.4.2(a) of Section III" : "Production rate(s) achieved for the key activity, in accordance with Criteria 2.4.2(a) of Section III"}</td>
-            <td className={td + " min-h-[40mm] whitespace-pre-line"}>{kind === "a" ? c.similarity : c.production}</td>
+            <td className={td + " font-semibold"} rowSpan={2}>If Partner in a JV or subcontractor, specify participation of total contract amount</td>
+            <td className={td + " font-semibold"}>Percent of Total</td>
+            <td className={td + " font-semibold"}>Amount</td>
+          </tr>
+          <tr><td className={td}>{c.sharePct && `${c.sharePct}%`}</td><td className={td}>{c.shareAmount}</td></tr>
+          <tr><td className={td}>Employer&apos;s Name, Address, Telephone/Fax Number, E-mail</td><td className={td + " whitespace-pre-line"} colSpan={2}>{c.employer}</td></tr>
+          <tr><td className={th + " text-left"} colSpan={3} style={{ backgroundColor: "#d9d9d9" }}>Description of the similarity in accordance with Criteria 2.4.2 (a) of Section III</td></tr>
+          <tr className="h-24">
+            <td className={td + " whitespace-pre-line font-semibold italic"}>{kind === "a" ? c.similarReq : c.productionReq}</td>
+            <td className={td + " whitespace-pre-line"} colSpan={2}>{kind === "a" ? c.similarity : c.production}</td>
           </tr>
         </tbody>
       </table>

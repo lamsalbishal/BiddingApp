@@ -22,6 +22,8 @@ export interface Exp1 { id: string; from: string; to: string; year: string; cont
 export interface Exp2 {
   id: string; contractId: string; awardDate: string; completionDate: string; role: string; amount: string;
   sharePct: string; shareAmount: string; employer: string; similarity: string; production: string;
+  /** Employer requirement shown in the left half of the description box */
+  similarReq?: string; productionReq?: string;
 }
 export interface AdjRow { code: string; desc: string; source: string; base: string; range: string; weight: string }
 export type BidderType = "single" | "jv";
