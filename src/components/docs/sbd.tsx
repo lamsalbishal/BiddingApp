@@ -186,9 +186,7 @@ const roles = ["Contractor", "Management Contractor", "Subcontractor"];
 export function Exp2({ s, i, k, kind }: F & { k: number; kind: "a" | "b" }) {
   const f = s.firms[i];
   const c = f.similar[k];
-  const total = f.similar.length;
   const cell = "border border-black px-2 py-1.5 align-top";
-  const gray = { backgroundColor: "#d9d9d9" };
   const legacy = !c.employerName && !c.employerAddress && !c.employerPhone && !c.employerEmail ? c.employer : "";
   const lines = [c.employerName || legacy, c.employerAddress, c.employerPhone, "", c.employerEmail];
   return (
@@ -199,9 +197,9 @@ export function Exp2({ s, i, k, kind }: F & { k: number; kind: "a" | "b" }) {
       <table className="w-full table-fixed border-collapse text-[13px] font-semibold">
         <colgroup><col style={{ width: "49%" }} /><col style={{ width: "15%" }} /><col style={{ width: "18%" }} /><col style={{ width: "18%" }} /></colgroup>
         <tbody>
-          <tr><td className={cell + " py-3 text-center"} colSpan={4} style={gray}>Contract of Similar Size and Nature</td></tr>
+          <tr><td className={cell + " bg-slate-100 py-3 text-center"} colSpan={4}>Contract of Similar Size and Nature</td></tr>
           <tr>
-            <td className={cell}>Contract No. <span className="font-normal">{k + 1}</span> of <span className="font-normal">{total}</span></td>
+            <td className={cell}>Contract No. <span className="font-normal">{c.contractNo?.trim() || "…………"}</span> of <span className="font-normal">{c.contractOf?.trim() || "….."}</span></td>
             <td className={cell} colSpan={3}>Contract Identification <span className="font-normal">{c.contractId && `: ${c.contractId}`}</span></td>
           </tr>
           <tr className="h-14">
@@ -231,7 +229,7 @@ export function Exp2({ s, i, k, kind }: F & { k: number; kind: "a" | "b" }) {
             <td className={cell + " leading-[2]"}>Employer&apos;s Name<br />Address<br />Telephone/Fax<br />Number<br />E-mail</td>
             <td className={cell + " font-normal leading-[2]"} colSpan={3}>{lines.map((l, n) => <div key={n} className="min-h-[2em]">{l}</div>)}</td>
           </tr>
-          <tr><td className={cell + " py-2"} colSpan={4} style={gray}>Description of the similarity in accordance with Criteria 2.4.2 (a) of Section III</td></tr>
+          <tr><td className={cell + " bg-slate-100 py-2"} colSpan={4}>Description of the similarity in accordance with Criteria 2.4.2 (a) of Section III</td></tr>
           <tr className="h-24">
             <td className={cell + " whitespace-pre-line italic leading-[1.8]"}>{kind === "a" ? c.similarReq : c.productionReq}</td>
             <td className={cell + " whitespace-pre-line font-normal"} colSpan={3}>{kind === "a" ? c.similarity : c.production}</td>

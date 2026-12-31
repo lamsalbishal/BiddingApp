@@ -202,6 +202,8 @@ export function StepContracts() {
             return (
               <div key={r.id} className="grid gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-2">
                 <p className="text-xs font-bold text-slate-700 sm:col-span-2">Contract {k + 1}</p>
+                <Field label="Contract No." value={r.contractNo ?? ""} onChange={(v) => up({ contractNo: v })} placeholder="e.g. 1" />
+                <Field label="of (total contracts)" value={r.contractOf ?? ""} onChange={(v) => up({ contractOf: v })} placeholder="e.g. 3" />
                 <Field className="sm:col-span-2" label="Contract identification" value={r.contractId} onChange={(v) => up({ contractId: v })} />
                 <Field label="Award date" value={r.awardDate} onChange={(v) => up({ awardDate: v })} />
                 <Field label="Completion date" value={r.completionDate} onChange={(v) => up({ completionDate: v })} />
