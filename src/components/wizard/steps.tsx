@@ -38,6 +38,52 @@ export function StepTender() {
   );
 }
 
+function Pick({ label, hint, options, value, onChange, placeholder }: { label: string; hint: string; options: { label: string; value: string }[]; value: string; onChange: (v: string) => void; placeholder: string }) {
+  return (
+    <div className="block">
+      <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</span>
+      <select value="" onChange={(e) => e.target.value && onChange(e.target.value)} className="mb-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+        <option value="">{options.length ? `Select partner ${label.replace("JV ", "").toLowerCase()}` : "No partner details yet"}</option>
+        {options.map((o, k) => <option key={k} value={o.value}>{o.label}</option>)}
+      </select>
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
+      <span className="mt-1 block text-xs text-slate-500">{hint}</span>
+    </div>
+  );
+}
+
+function JvDetail() {
+  const s = useBid();
+  const auto = s.firms.map((f) => f.name.trim() || "—").join(" – ") + " JV";
+  const from = (pick: (f: (typeof s.firms)[number]) => string) =>
+    s.firms.map((f, k) => ({ f, k })).filter(({ f }) => pick(f).trim()).map(({ f, k }) => ({ label: `${f.name || `Partner ${k + 1}`}: ${pick(f)}`, value: pick(f) }));
+  return (
+    <Card title="JV detail" sub="Name, contact and who signs for the joint venture" icon={Handshake} doc={["jv-agreement", "jv-poa", "eli1"]}>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <Field label="JV name" value={s.jvName} onChange={(v) => s.set({ jvName: v })} placeholder={auto} />
+          {s.jvName !== auto && (
+            <button type="button" onClick={() => s.set({ jvName: auto })} className="mt-1 text-xs font-medium text-gov-navy underline underline-offset-2 hover:text-blue-900">Use {auto}</button>
+          )}
+          <span className="mt-1 block text-xs text-slate-500">Auto-suggested from the partner names.</span>
+        </div>
+        <Pick label="JV address" options={from((f) => f.address)} value={s.jvAddress ?? ""} onChange={(v) => s.set({ jvAddress: v })} placeholder="JV address" hint="Select a partner address or type manually." />
+        <Pick label="JV phone" options={from((f) => f.phone)} value={s.jvPhone ?? ""} onChange={(v) => s.set({ jvPhone: v })} placeholder="JV phone" hint="Select a partner phone number or type manually." />
+        <Pick label="JV email" options={from((f) => f.email)} value={s.jvEmail ?? ""} onChange={(v) => s.set({ jvEmail: v })} placeholder="JV email" hint="Select a partner email address or type manually." />
+        <label className="block sm:col-span-2">
+          <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">POA holder (JV)</span>
+          <select value={s.jvRep ?? 0} onChange={(e) => s.set({ jvRep: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+            {s.firms.map((f, k) => (
+              <option key={k} value={k}>{f.signatory || "(POA holder not set)"} — {k === 0 ? "Lead Partner" : `Partner ${k + 1}`}</option>
+            ))}
+          </select>
+          <span className="mt-1 block text-xs text-slate-500">Select any one POA holder from the JV partners. Designation: JV Representative. Signs the Letter of Bid and JV documents.</span>
+        </label>
+      </div>
+    </Card>
+  );
+}
+
 function SigSize({ value = 100, onChange }: { value?: number; onChange: (v: number) => void }) {
   return (
     <label className="block space-y-2 text-xs font-medium text-slate-600">
@@ -61,31 +107,6 @@ export function StepBidder() {
             { v: "jv", label: "Joint venture", sub: "Up to 3 partners, lead partner first" },
           ]}
         />
-        {s.bidderType === "jv" && (
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <Field className="sm:col-span-2" label="JV name (optional)" value={s.jvName} onChange={(v) => s.set({ jvName: v })} placeholder="Auto: partner names joined" />
-            <label className="block sm:col-span-2">
-              <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">JV address</span>
-              <select
-                value=""
-                onChange={(e) => e.target.value && s.set({ jvAddress: e.target.value })}
-                className="mb-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-              >
-                <option value="">Select partner address</option>
-                {s.firms.filter((f) => f.address.trim()).map((f, k) => (
-                  <option key={k} value={f.address}>{f.name || `Partner ${k + 1}`} — {f.address}</option>
-                ))}
-              </select>
-              <input
-                value={s.jvAddress ?? ""}
-                onChange={(e) => s.set({ jvAddress: e.target.value })}
-                placeholder="Defaults to the lead partner's address"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-              />
-              <span className="mt-1 block text-xs text-slate-500">Select a partner address or type manually. Printed on the JV letterhead and ELI-1.</span>
-            </label>
-          </div>
-        )}
       </Card>
       {s.firms.map((f, i) => (
         <Card
@@ -169,6 +190,7 @@ export function StepBidder() {
           <Plus size={16} /> Add partner
         </button>
       )}
+      {s.bidderType === "jv" && <JvDetail />}
     </div>
   );
 }

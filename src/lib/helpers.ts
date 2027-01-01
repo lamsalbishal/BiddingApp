@@ -8,6 +8,11 @@ export const bidderName = (s: BidState) =>
 export const bidderAddress = (s: BidState) =>
   s.bidderType === "jv" ? s.jvAddress?.trim() || s.firms[0]?.address || "" : s.firms[0]?.address || "";
 
+export const bidderPhone = (s: BidState) => (s.bidderType === "jv" ? s.jvPhone?.trim() || s.firms[0]?.phone || "" : s.firms[0]?.phone || "");
+export const bidderEmail = (s: BidState) => (s.bidderType === "jv" ? s.jvEmail?.trim() || s.firms[0]?.email || "" : s.firms[0]?.email || "");
+/** the firm whose signatory signs the bid: the chosen POA holder in a JV, otherwise the only firm */
+export const repFirm = (s: BidState) => (s.bidderType === "jv" ? s.firms[s.jvRep ?? 0] ?? s.firms[0] : s.firms[0]);
+
 export const lead = (s: BidState) => s.firms[0];
 
 export const fmtDate = (iso: string) => {

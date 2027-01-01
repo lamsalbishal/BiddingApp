@@ -123,6 +123,10 @@ export interface BidState {
   jvName: string;
   /** legal address of the JV; empty = use the lead partner address */
   jvAddress?: string;
+  jvPhone?: string;
+  jvEmail?: string;
+  /** index of the partner who signs for the JV (POA holder), default lead */
+  jvRep?: number;
   firms: Firm[];
   govOwned: boolean;
   priceMode: "boq" | "amount";

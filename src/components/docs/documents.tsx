@@ -1,5 +1,5 @@
 import { BidState, Firm } from "@/lib/types";
-import { bidderAddress, bidderName, fmtDate, lead } from "@/lib/helpers";
+import { bidderAddress, bidderEmail, bidderName, bidderPhone, fmtDate, lead, repFirm } from "@/lib/helpers";
 import { Blank, H, Page, Row, Sign, SigImg, SigLine, StampImg } from "./ui";
 
 type P = { s: BidState };
@@ -20,7 +20,7 @@ export function Letterhead({ f, title }: { f: Firm; title?: string }) {
 }
 
 const jvLetterhead = (s: BidState) => (
-  <Letterhead f={{ ...lead(s), name: bidderName(s), address: bidderAddress(s) }} />
+  <Letterhead f={{ ...lead(s), name: bidderName(s), address: bidderAddress(s), phone: bidderPhone(s), email: bidderEmail(s) }} />
 );
 const head = (s: BidState) => (s.bidderType === "jv" ? jvLetterhead(s) : <Letterhead f={lead(s)} />);
 
@@ -54,7 +54,7 @@ const common = {
 };
 
 export function LetterOfTechnicalBid({ s }: P) {
-  const rep = lead(s);
+  const rep = repFirm(s);
   return (
     <Page letterhead={head(s)}>
       <div className="text-[11px] leading-[1.3] [&_ol]:space-y-0.5 [&_.mt-8]:mt-4">
@@ -93,7 +93,7 @@ export function LetterOfTechnicalBid({ s }: P) {
 }
 
 export function LetterOfPriceBid({ s }: P) {
-  const rep = lead(s);
+  const rep = repFirm(s);
   const price = s.priceMode === "boq"
     ? <>Total price is: <b>the Bid Price indicated in the Bill of Quantities</b>.</>
     : <>Total price is: <b>NRs. {s.priceFigures || "________"}</b> (in words: <b>{s.priceWords || "________________"}</b>);</>;
@@ -137,7 +137,7 @@ export function LetterOfPriceBid({ s }: P) {
 }
 
 export function LetterOfBid({ s }: P) {
-  const rep = lead(s);
+  const rep = repFirm(s);
   const price =
     s.priceMode === "boq" || s.sbd === "nq"
       ? <>The total price of our Bid, excluding any discounts offered in item (d) below is: As per BOQ.</>
@@ -339,7 +339,7 @@ export function Eli1({ s }: P) {
           <Row k="Bidder's country of constitution" v={l.country} bold />
           <Row k="Bidder's year of constitution" v={l.yearOfConstitution} bold />
           <Row k="Bidder's legal address in country of constitution" v={bidderAddress(s)} bold />
-          <Row k="Bidder's authorized representative (name, address, telephone numbers, fax numbers, e-mail address)" v={rep(l)} bold />
+          <Row k="Bidder's authorized representative (name, address, telephone numbers, fax numbers, e-mail address)" v={rep(repFirm(s))} bold />
           <Row k="Employer SSF No.: (mandatory for Eligibility)" v={l.ssfNo} bold />
         </tbody>
       </table>
