@@ -28,7 +28,7 @@ function Addressee({ s }: P) {
 function SignBlock({ f }: { f: Firm }) {
   return (
     <div className="mt-8 w-64">
-      <SigLine sig={f.signature} stamp={f.stamp} h="h-14" />
+      <SigLine sig={f.signature} sigScale={f.sigScale} stamp={f.stamp} stampScale={f.stampScale} moreStamps={f.stamps} h="h-14" />
       <p className="font-semibold">{f.signatory}</p>
       <p>({f.designation})</p>
     </div>
@@ -316,7 +316,7 @@ export function Mobilization({ s }: P) {
       <div className="mt-8 space-y-1">
         <p>Name: <b>{f.signatory}</b></p>
         <p>In the capacity of: <b>{f.designation}</b></p>
-        <div className="flex items-end gap-2 pt-2"><span>Signed:</span><SigLine sig={f.signature} stamp={f.stamp} h="h-14" className="w-56" /></div>
+        <div className="flex items-end gap-2 pt-2"><span>Signed:</span><SigLine sig={f.signature} sigScale={f.sigScale} stamp={f.stamp} stampScale={f.stampScale} moreStamps={f.stamps} h="h-14" className="w-56" /></div>
         <p>Duly authorized to sign the Bid for and on behalf of <b>{bidderName(s)}</b></p>
       </div>
     </Page>
@@ -356,7 +356,7 @@ export function Method({ s }: P) {
       <div className="mt-8 space-y-1">
         <p>Name: <b>{f.signatory}</b></p>
         <p>In the capacity of: <b>{f.designation}</b></p>
-        <div className="flex items-end gap-2 pt-2"><span>Signed:</span><SigLine sig={f.signature} stamp={f.stamp} h="h-14" className="w-56" /></div>
+        <div className="flex items-end gap-2 pt-2"><span>Signed:</span><SigLine sig={f.signature} sigScale={f.sigScale} stamp={f.stamp} stampScale={f.stampScale} moreStamps={f.stamps} h="h-14" className="w-56" /></div>
         <p>Duly authorized to sign the Bid for and on behalf of <b>{bidderName(s)}</b></p>
       </div>
     </Page>

@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { ImageUp, Trash2 } from "lucide-react";
 
 /** Upload a company seal/stamp image; shrunk to 480px so it stays light in browser storage. */
-export default function StampUpload({ value, onChange }: { value?: string; onChange: (v: string) => void }) {
+export default function StampUpload({ value, onChange, scale = 100, onScale }: { value?: string; onChange: (v: string) => void; scale?: number; onScale?: (v: number) => void }) {
   const file = useRef<HTMLInputElement>(null);
 
   const load = (f?: File) => {
@@ -25,7 +25,7 @@ export default function StampUpload({ value, onChange }: { value?: string; onCha
   };
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex items-start gap-4">
       <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-lg border border-dashed border-slate-400 bg-slate-50">
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -46,6 +46,13 @@ export default function StampUpload({ value, onChange }: { value?: string; onCha
             </button>
           )}
         </div>
+        {value && onScale && (
+          <label className="block space-y-2 text-slate-600">
+            <span className="block">Stamp size {scale}%</span>
+            <input type="range" min={40} max={200} step={5} value={scale} onChange={(e) => onScale(Number(e.target.value))} className="w-full accent-blue-900" />
+            <button type="button" onClick={() => onScale(100)} className="text-blue-900 hover:underline">Reset</button>
+          </label>
+        )}
         <input ref={file} type="file" accept="image/png,image/jpeg" hidden onChange={(e) => { load(e.target.files?.[0]); e.target.value = ""; }} />
       </div>
     </div>

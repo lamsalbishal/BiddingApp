@@ -74,7 +74,6 @@ export function buildPackage(s: BidState): EnvelopeDef[] {
   const litigation: DocDef[] = per("lit1", "Form LIT-1: Pending Litigation");
   const qualification: DocDef[] = full
     ? [
-        { id: "fraud", title: "Letter of Declaration" },
         ...litigation,
         ...per("fin1", "Form FIN-1: Financial Situation"),
         ...per("fin2", "Form FIN-2: Average Annual Turnover"),

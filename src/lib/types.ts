@@ -8,7 +8,8 @@ export interface Person {
   yearsWithEmployer: string; history: string;
   contact?: string; fax?: string; jobs?: Job[];
 }
-export interface Board { id: string; name: string; designation: string; signature?: string }
+export interface ExtraStamp { id: string; src: string; scale?: number }
+export interface Board { id: string; name: string; designation: string; signature?: string; sigScale?: number }
 export interface Job { id: string; from: string; to: string; desc: string }
 export interface Equip {
   id: string; type: string; owned: string; engaged: string; proposed: string;
@@ -48,6 +49,12 @@ export interface Firm {
   signature?: string;
   /** PNG/JPEG data URL of the company seal or stamp */
   stamp?: string;
+  /** signature print size, percent (100 = default) */
+  sigScale?: number;
+  /** stamp print size, percent (100 = default) */
+  stampScale?: number;
+  /** extra stamps printed beside the first one (e.g. engineer or JV seal) */
+  stamps?: ExtraStamp[];
   finYears: FinYear[];
   turnover: TurnoverRow[];
   creditLine: string;

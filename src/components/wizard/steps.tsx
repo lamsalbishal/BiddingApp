@@ -38,6 +38,16 @@ export function StepTender() {
   );
 }
 
+function SigSize({ value = 100, onChange }: { value?: number; onChange: (v: number) => void }) {
+  return (
+    <label className="block space-y-2 text-xs font-medium text-slate-600">
+      <span className="block">Signature size {value}%</span>
+      <input type="range" min={40} max={200} step={5} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-blue-900" />
+      <button type="button" onClick={() => onChange(100)} className="text-blue-900 hover:underline">Reset</button>
+    </label>
+  );
+}
+
 export function StepBidder() {
   const s = useBid();
   return (
@@ -86,12 +96,28 @@ export function StepBidder() {
             )}
             <div className="sm:col-span-2">
               <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Signature of {f.signatory || "signatory"}</span>
-              <SignaturePad value={f.signature} onChange={(v) => s.setFirm(i, { signature: v })} />
+              <div className="flex items-start gap-3">
+                <div className="min-w-0 flex-1"><SignaturePad value={f.signature} onChange={(v) => s.setFirm(i, { signature: v })} /></div>
+                {f.signature && <div className="w-32 shrink-0 pt-2"><SigSize value={f.sigScale} onChange={(v) => s.setFirm(i, { sigScale: v })} /></div>}
+              </div>
               <span className="mt-1 block text-xs text-slate-500">Printed on every signing line for this firm. Stays in this browser.</span>
             </div>
             <div className="sm:col-span-2">
               <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Company stamp of {f.name || "firm"}</span>
-              <StampUpload value={f.stamp} onChange={(v) => s.setFirm(i, { stamp: v })} />
+              <StampUpload value={f.stamp} onChange={(v) => s.setFirm(i, { stamp: v })} scale={f.stampScale} onScale={(v) => s.setFirm(i, { stampScale: v })} />
+              {(f.stamps ?? []).map((m, n) => {
+                const upd = (p: Partial<typeof m>) => s.setFirm(i, { stamps: (f.stamps ?? []).map((x) => (x.id === m.id ? { ...x, ...p } : x)) });
+                return (
+                  <div key={m.id} className="mt-3 border-t border-slate-200 pt-3">
+                    <div className="mb-1 flex items-center justify-between text-xs">
+                      <span className="font-semibold text-slate-500">Stamp {n + 2}</span>
+                      {!m.src && <button type="button" onClick={() => s.setFirm(i, { stamps: (f.stamps ?? []).filter((x) => x.id !== m.id) })} className="text-slate-500 hover:text-red-600">Cancel</button>}
+                    </div>
+                    <StampUpload value={m.src} onChange={(v) => (v ? upd({ src: v }) : s.setFirm(i, { stamps: (f.stamps ?? []).filter((x) => x.id !== m.id) }))} scale={m.scale} onScale={(v) => upd({ scale: v })} />
+                  </div>
+                );
+              })}
+              <button type="button" onClick={() => s.setFirm(i, { stamps: [...(f.stamps ?? []), { id: crypto.randomUUID(), src: "" }] })} className="mt-3 flex items-center gap-1 text-xs font-medium text-blue-900 hover:underline"><Plus size={12} /> Add another stamp</button>
             </div>
             <div className="sm:col-span-2">
               <div className="mb-1 flex items-center justify-between">
@@ -106,7 +132,7 @@ export function StepBidder() {
                     <div key={m.id} className="grid gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-2">
                       <Field label="Name" value={m.name} onChange={(v) => um({ name: v })} />
                       <Field label="Designation" value={m.designation} onChange={(v) => um({ designation: v })} />
-                      <div className="sm:col-span-2"><SignaturePad value={m.signature} onChange={(v) => um({ signature: v })} /></div>
+                      <div className="flex items-start gap-3 sm:col-span-2"><div className="min-w-0 flex-1"><SignaturePad value={m.signature} onChange={(v) => um({ signature: v })} /></div>{m.signature && <div className="w-32 shrink-0 pt-2"><SigSize value={m.sigScale} onChange={(v) => um({ sigScale: v })} /></div>}</div>
                       <button type="button" onClick={() => s.setFirm(i, { board: (f.board ?? []).filter((x) => x.id !== m.id) })} className="flex items-center gap-1 text-xs text-slate-500 hover:text-red-600 sm:col-span-2"><Trash2 size={13} /> Remove member</button>
                     </div>
                   );

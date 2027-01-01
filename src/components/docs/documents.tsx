@@ -78,7 +78,7 @@ export function LetterOfTechnicalBid({ s }: P) {
           ["l", <>We declare that we have not yet secured five (5)<sup>4</sup> number of construction contract (in open competitive bidding) as described in ITB Sub-Clause 4.9.</>],
         ]}
       />
-      <Sign sig={rep.signature} stamp={rep.stamp} name={rep.signatory} capacity={rep.designation + (s.bidderType === "jv" ? " (JV Representative)" : "")} on={bidderName(s)} />
+      <Sign sig={rep.signature} sigScale={rep.sigScale} stamp={rep.stamp} stampScale={rep.stampScale} moreStamps={rep.stamps} name={rep.signatory} capacity={rep.designation + (s.bidderType === "jv" ? " (JV Representative)" : "")} on={bidderName(s)} />
       <p className="mt-4">Date: <Blank v={fmtDate(s.bidDate)} /></p>
       <div className="mt-2 space-y-0 border-t border-black pt-1 text-[9px] leading-tight">
         <p><sup>1</sup> Note: Use one of the two options as appropriate.</p>
@@ -129,7 +129,7 @@ export function LetterOfPriceBid({ s }: P) {
           ["k", "We agree to permit the Employer/DP or its representative to inspect our accounts and records and other documents relating to the bid submission and to have them audited by auditors appointed by the Employer."],
         ]}
       />
-      <Sign sig={rep.signature} stamp={rep.stamp} name={rep.signatory} capacity={rep.designation + (s.bidderType === "jv" ? " (JV Representative)" : "")} on={bidderName(s)} />
+      <Sign sig={rep.signature} sigScale={rep.sigScale} stamp={rep.stamp} stampScale={rep.stampScale} moreStamps={rep.stamps} name={rep.signatory} capacity={rep.designation + (s.bidderType === "jv" ? " (JV Representative)" : "")} on={bidderName(s)} />
       <p className="mt-4">Date: <Blank v={fmtDate(s.bidDate)} /></p>
       <p className="mt-3 border-t border-black pt-1 text-[10px]"><sup>5</sup> If none has been paid or is to be paid, indicate &ldquo;None&rdquo;.</p>
     </Page>
@@ -169,7 +169,7 @@ export function LetterOfBid({ s }: P) {
           ["r", "We are solely responsible for the authenticity of the documents submitted by us. If any document/information is found to be concealed at a later date, we shall accept any legal actions by the Employer."],
         ]}
       />
-      <Sign sig={rep.signature} stamp={rep.stamp} name={rep.signatory} capacity={rep.designation} on={bidderName(s)} />
+      <Sign sig={rep.signature} sigScale={rep.sigScale} stamp={rep.stamp} stampScale={rep.stampScale} moreStamps={rep.stamps} name={rep.signatory} capacity={rep.designation} on={bidderName(s)} />
     </Page>
   );
 }
@@ -198,7 +198,7 @@ export function PowerOfAttorney({ s, i }: P & { i: number }) {
       </p>
       <div className="mt-10 flex justify-center">
         <div className="w-64 text-center">
-          <div className="relative h-16 border-b border-dotted border-black"><SigImg sig={f.signature} /><StampImg stamp={f.stamp} /></div>
+          <div className="relative h-16 border-b border-dotted border-black"><SigImg sig={f.signature} sigScale={f.sigScale} /><StampImg stamp={f.stamp} stampScale={f.stampScale} more={f.stamps} /></div>
           <p className="mt-1 font-semibold">{f.signatory}</p>
           <p>({f.designation})</p>
         </div>
@@ -207,7 +207,7 @@ export function PowerOfAttorney({ s, i }: P & { i: number }) {
         <div className="mt-10 grid grid-cols-3 gap-x-6 gap-y-10">
           {(f.board ?? []).map((m) => (
             <div key={m.id} className="text-center">
-              <div className="relative h-14 border-b border-dotted border-black"><SigImg sig={m.signature} /></div>
+              <div className="relative h-14 border-b border-dotted border-black"><SigImg sig={m.signature} sigScale={m.sigScale} /></div>
               <p className="mt-1 font-semibold">{m.name}</p>
               <p>({m.designation})</p>
             </div>
@@ -234,7 +234,7 @@ export function Declaration({ s, i }: P & { i: number }) {
       <div className="mt-8 space-y-1">
         <p>Name: <b>{f.signatory}</b></p>
         <p>Designation: <b>{f.designation}</b></p>
-        <div className="flex items-end gap-2 pt-4"><span>Signature and stamp:</span><SigLine sig={f.signature} stamp={f.stamp} h="h-14" className="w-56" /></div>
+        <div className="flex items-end gap-2 pt-4"><span>Signature and stamp:</span><SigLine sig={f.signature} sigScale={f.sigScale} stamp={f.stamp} stampScale={f.stampScale} moreStamps={f.stamps} h="h-14" className="w-56" /></div>
         <p>For and on behalf of <b>{f.name}</b></p>
       </div>
     </Page>
@@ -279,7 +279,7 @@ export function JvAgreement({ s }: P) {
       <div className="mt-8 grid gap-x-5" style={{ gridTemplateColumns: `repeat(${Math.min(s.firms.length, 4)}, minmax(0, 1fr))` }}>
         {s.firms.map((f, i) => (
           <div key={i}>
-            <SigLine sig={f.signature} stamp={f.stamp} h="h-14" />
+            <SigLine sig={f.signature} sigScale={f.sigScale} stamp={f.stamp} stampScale={f.stampScale} moreStamps={f.stamps} h="h-14" />
             <p className="mt-1 text-[11px] font-semibold">Binding signature of {label(i)}</p>
             <p className="text-[11px]">Name: {f.signatory}</p>
             <p className="text-[11px]">Designation: {f.designation}</p>
@@ -314,7 +314,7 @@ export function JvPoa({ s }: P) {
       <div className="mt-8 grid gap-x-5" style={{ gridTemplateColumns: `repeat(${Math.min(s.firms.length, 4)}, minmax(0, 1fr))` }}>
         {s.firms.map((f, i) => (
           <div key={i}>
-            <SigLine sig={f.signature} stamp={f.stamp} h="h-14" />
+            <SigLine sig={f.signature} sigScale={f.sigScale} stamp={f.stamp} stampScale={f.stampScale} moreStamps={f.stamps} h="h-14" />
             <p className="mt-1 text-[11px]">{f.signatory} ({f.designation})</p>
             <p className="text-[11px] text-slate-500">M/S {f.name}</p>
           </div>
@@ -326,27 +326,28 @@ export function JvPoa({ s }: P) {
 
 export function Eli1({ s }: P) {
   const l = lead(s);
-  const rep = (f: Firm) => [f.signatory, f.designation, f.address, f.phone && `Tel: ${f.phone}`, f.email && `E-mail: ${f.email}`].filter(Boolean).join(", ");
+  const rep = (f: Firm) => [f.signatory, f.address, f.phone && `Tel: ${f.phone}`, f.email].filter(Boolean).join("\n");
   return (
     <Page letterhead={head(s)}>
       <p className="mb-2 text-[11px] italic">Bidder&apos;s Qualification: To establish its qualifications to perform the contract in accordance with Section III (Evaluation and Qualification Criteria) the Bidder shall provide the information requested in the corresponding Information Sheets included hereunder.</p>
-      <H>Form ELI-1: Bidder&apos;s Information Sheet</H>
+      <H>Form ELI – 1: Bidder&apos;s Information Sheet</H>
       <table className="w-full border-collapse">
-        <thead><tr><th colSpan={2} className="border border-black bg-slate-100 p-1.5 text-center font-bold">Bidder&apos;s Information</th></tr></thead>
         <tbody>
-          <Row k="Bidder's legal name" v={bidderName(s)} />
-          <Row k="In case of JV, legal name of each partner" v={s.bidderType === "jv" ? s.firms.map((f) => f.name).join(", ") : ""} />
-          <Row k="Bidder's country of constitution" v={l.country} />
-          <Row k="Bidder's year of constitution" v={l.yearOfConstitution} />
-          <Row k="Bidder's legal address in country of constitution" v={l.address} />
-          <Row k="Bidder's authorized representative (name, address, telephone numbers, fax numbers, e-mail address)" v={rep(l)} />
-          <Row k="Employer SSF No.: (mandatory for Eligibility)" v={l.ssfNo} />
+          {s.bidderType === "jv" && <Row k="Joint Venture Name" v={bidderName(s)} bold />}
+          <Row k="Bidder's legal name" v={s.bidderType === "jv" ? l.name : bidderName(s)} bold />
+          <Row k="In case of JV, legal name of each partner" v={s.bidderType === "jv" ? s.firms.map((f) => f.name).join("\n") : ""} bold />
+          <Row k="Bidder's country of constitution" v={l.country} bold />
+          <Row k="Bidder's year of constitution" v={l.yearOfConstitution} bold />
+          <Row k="Bidder's legal address in country of constitution" v={l.address} bold />
+          <Row k="Bidder's authorized representative (name, address, telephone numbers, fax numbers, e-mail address)" v={rep(l)} bold />
+          <Row k="Employer SSF No.: (mandatory for Eligibility)" v={l.ssfNo} bold />
         </tbody>
       </table>
-      <p className="mt-4 text-center font-semibold">Attached are copies of the following original documents.</p>
+      <p className="mt-1 text-center">Bidder&apos;s Information</p>
+      <p className="mt-4">Attached are copies of the following original documents.</p>
       <ol className="mt-1 list-inside list-decimal space-y-1">
         <li>In case of single entity, articles of incorporation or constitution of the legal entity named above, in accordance with ITB 4.1 and 4.2.</li>
-        <li>Authorization to represent the firm or JV named in above, in accordance with ITB 20.2.</li>
+        <li>Authorization to represent the firm or JV named in above, in accordance with ITB 21.2.</li>
         <li>In case of JV, letter of intent to form JV or JV agreement, in accordance with ITB 4.1.</li>
         <li>In case of a government-owned entity, any additional documents not covered under 1 above required to comply with ITB 4.5.</li>
       </ol>
@@ -355,25 +356,25 @@ export function Eli1({ s }: P) {
 }
 
 export function Eli2({ s }: P) {
-  const rep = (f: Firm) => [f.signatory, f.designation, f.address, f.phone && `Tel: ${f.phone}`, f.email && `E-mail: ${f.email}`].filter(Boolean).join(", ");
+  const rep = (f: Firm) => [f.signatory, f.address, f.phone && `Tel: ${f.phone}`, f.email].filter(Boolean).join("\n");
   return (
     <>
       {s.firms.map((f, i) => (
         <Page key={i} letterhead={head(s)}>
-          <H>Form ELI-2: JV Information Sheet</H>
+          <H>Form ELI – 2: JV Information Sheet</H>
           <p className="mb-2 italic">Each member of a JV must fill in this form</p>
           <table className="w-full border-collapse">
-            <thead><tr><th colSpan={2} className="border border-black bg-slate-100 p-1.5 text-center font-bold">JV / Specialist Subcontractor Information</th></tr></thead>
             <tbody>
-              <Row k="Bidder's legal name" v={bidderName(s)} />
-              <Row k="JV Partner's or Subcontractor's legal name" v={f.name} />
-              <Row k="JV Partner's or Subcontractor's country of constitution" v={f.country} />
-              <Row k="JV Partner's or Subcontractor's year of constitution" v={f.yearOfConstitution} />
-              <Row k="JV Partner's or Subcontractor's legal address in country of constitution" v={f.address} />
-              <Row k="JV Partner's or Subcontractor's authorized representative information (name, address, telephone numbers, fax numbers, e-mail address)" v={rep(f)} />
+              <Row k="Joint Venture Name" v={bidderName(s)} bold />
+              <Row k="JV Partner's or Subcontractor's legal name" v={f.name} bold />
+              <Row k="JV Partner's or Subcontractor's country of constitution" v={f.country} bold />
+              <Row k="JV Partner's or Subcontractor's year of constitution" v={f.yearOfConstitution} bold />
+              <Row k="JV Partner's or Subcontractor's legal address in country of constitution" v={f.address} bold />
+              <Row k="JV Partner's or Subcontractor's authorized representative information (name, address, telephone numbers, fax numbers, e-mail address)" v={rep(f)} bold />
+              <Row k="Employer SSF No.: (mandatory for Eligibility)" v={f.ssfNo} bold />
             </tbody>
           </table>
-          <p className="mt-4 font-semibold">Attached are copies of the following original documents.</p>
+          <p className="mt-4">Attached are copies of the following original documents.</p>
           <ol className="mt-1 list-inside list-decimal space-y-1">
             <li>Articles of incorporation or constitution of the legal entity named above, in accordance with ITB 4.1 and 4.2.</li>
             <li>Authorization to represent the firm named above, in accordance with ITB 20.2.</li>

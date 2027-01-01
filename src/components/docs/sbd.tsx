@@ -16,7 +16,7 @@ const Sig = ({ s, i = 0 }: { s: BidState; i?: number }) => {
   const f = s.firms[i];
   return (
     <div className="mt-8 w-64">
-      <SigLine sig={f.signature} stamp={f.stamp} h="h-14" />
+      <SigLine sig={f.signature} sigScale={f.sigScale} stamp={f.stamp} stampScale={f.stampScale} moreStamps={f.stamps} h="h-14" />
       <p className="font-semibold">{f.signatory}</p>
       <p>({f.designation})</p>
     </div>
