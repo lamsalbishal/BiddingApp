@@ -1,6 +1,7 @@
 "use client";
 import { Building2, Coins, FileText, Handshake, Layers, Plus, Trash2, UserRound } from "lucide-react";
 import { useBid } from "@/lib/store";
+import { buildPackage } from "@/lib/helpers";
 import { Card, Field, Segmented } from "./fields";
 import { emptyAdjMat, emptyBoard } from "@/lib/types";
 import SignaturePad from "./SignaturePad";
@@ -55,6 +56,9 @@ function Pick({ label, hint, options, value, onChange, placeholder }: { label: s
 function JvDetail() {
   const s = useBid();
   const auto = s.firms.map((f) => f.name.trim() || "—").join(" – ") + " JV";
+  const pkg = buildPackage(s);
+  const all = pkg.flatMap((e) => e.docs);
+  const chosen = s.jvStampDocs ?? [];
   const from = (pick: (f: (typeof s.firms)[number]) => string) =>
     s.firms.map((f, k) => ({ f, k })).filter(({ f }) => pick(f).trim()).map(({ f, k }) => ({ label: `${f.name || `Partner ${k + 1}`}: ${pick(f)}`, value: pick(f) }));
   return (
@@ -79,6 +83,38 @@ function JvDetail() {
           </select>
           <span className="mt-1 block text-xs text-slate-500">Select any one POA holder from the JV partners. Designation: JV Representative. Signs the Letter of Bid and JV documents.</span>
         </label>
+      </div>
+
+      <div className="mt-5 border-t border-slate-200 pt-4">
+        <div className="mb-1 flex items-center justify-between">
+          <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Show every partner&apos;s stamp on these files</span>
+          <span className="flex gap-3 text-xs font-medium">
+            <button type="button" onClick={() => s.set({ jvStampDocs: all.map((d) => d.id) })} className="text-gov-navy hover:underline">Select all</button>
+            <button type="button" onClick={() => s.set({ jvStampDocs: [] })} className="text-slate-500 hover:text-red-600">Clear</button>
+          </span>
+        </div>
+        <p className="mb-2 text-xs text-slate-500">Tick a file and the stamps of all partners print side by side on its signing lines. Upload each partner&apos;s stamp in their own card above. Files left unticked show only the signing partner&apos;s stamp.</p>
+        <div className="max-h-64 space-y-3 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50 p-3">
+          {pkg.map((e) => (
+            <div key={e.id}>
+              <p className="mb-1 text-[11px] font-bold uppercase text-slate-400">{e.title}</p>
+              <div className="grid gap-1 sm:grid-cols-2">
+                {e.docs.map((d) => (
+                  <label key={d.id} className="flex items-center gap-2 text-xs text-slate-700">
+                    <input
+                      type="checkbox"
+                      className="size-3.5 accent-gov-navy"
+                      checked={chosen.includes(d.id)}
+                      onChange={() => s.set({ jvStampDocs: chosen.includes(d.id) ? chosen.filter((x) => x !== d.id) : [...chosen, d.id] })}
+                    />
+                    <span className="truncate" title={d.title}>{d.title}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        {s.firms.some((f) => !f.stamp) && <p className="mt-2 text-xs text-amber-700">Some partners have no stamp uploaded yet. Only uploaded stamps are printed.</p>}
       </div>
     </Card>
   );
@@ -148,6 +184,8 @@ export function StepBidder() {
             <div className="sm:col-span-2">
               <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Company stamp of {f.name || "firm"}</span>
               <StampUpload value={f.stamp} onChange={(v) => s.setFirm(i, { stamp: v })} scale={f.stampScale} onScale={(v) => s.setFirm(i, { stampScale: v })} />
+              {s.bidderType !== "jv" && (
+                <>
               {(f.stamps ?? []).map((m, n) => {
                 const upd = (p: Partial<typeof m>) => s.setFirm(i, { stamps: (f.stamps ?? []).map((x) => (x.id === m.id ? { ...x, ...p } : x)) });
                 return (
@@ -161,6 +199,8 @@ export function StepBidder() {
                 );
               })}
               <button type="button" onClick={() => s.setFirm(i, { stamps: [...(f.stamps ?? []), { id: crypto.randomUUID(), src: "" }] })} className="mt-3 flex items-center gap-1 text-xs font-medium text-blue-900 hover:underline"><Plus size={12} /> Add another stamp</button>
+                </>
+              )}
             </div>
             <div className="sm:col-span-2">
               <div className="mb-1 flex items-center justify-between">

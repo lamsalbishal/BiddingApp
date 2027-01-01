@@ -3,15 +3,17 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import {
-  AlertTriangle, CheckCircle2, Cloud, Download, FilePlus2, FileStack, Hourglass, Landmark, LogOut, Printer, RotateCcw, Sparkles, Upload, UserRound,
+  AlertTriangle, CheckCircle2, LayoutGrid, Cloud, Download, FilePlus2, FileStack, Hourglass, Landmark, LogOut, Printer, RotateCcw, Sparkles, Upload, UserRound,
 } from "lucide-react";
 import { useBid } from "@/lib/store";
 import { bidderName, buildPackage, missing } from "@/lib/helpers";
 import { renderDoc } from "./docs/render";
+import { StampContext } from "./docs/ui";
 import { StepBidder, StepPrice, StepTender } from "./wizard/steps";
 import { StepContracts, StepFinancial, StepTechnical } from "./wizard/steps2";
 import { useAuth } from "@/lib/auth-store";
 import AuthModal from "./AuthModal";
+import ToolsHub from "./ToolsHub";
 
 const ALL_STEPS = [
   { k: "tender", t: "Tender" },
@@ -35,6 +37,7 @@ export default function BidApp() {
   const [stepKey, setStepKey] = useState("tender");
   const [envIdx, setEnvIdx] = useState(0);
   const [infoTab, setInfoTab] = useState<"pages" | "attach">("pages");
+  const [view, setView] = useState<"builder" | "tools">("builder");
   const [picked, setPicked] = useState<string[]>([]);
   const [printIds, setPrintIds] = useState<string[] | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -54,6 +57,13 @@ export default function BidApp() {
   const curKey = STEPS[step].k;
   const setStep = (i: number) => setStepKey(STEPS[Math.max(0, Math.min(STEPS.length - 1, i))].k);
   const pkg = buildPackage(state);
+  const stampCtx = (id: string) => {
+    if (state.bidderType !== "jv") return null;
+    const all = state.jvStampDocs?.includes(id)
+      ? state.firms.filter((f) => f.stamp).map((f) => ({ src: f.stamp as string, scale: f.stampScale ?? 100 }))
+      : null;
+    return { jv: true, all: all && all.length ? all : null };
+  };
 
   // a wizard card icon asks for its form: switch envelope if needed, then scroll to it
   useEffect(() => {
@@ -168,7 +178,14 @@ export default function BidApp() {
               <Sparkles className="size-3" /> {state.method === "1S2E" ? "Two-Envelope" : "Single-Envelope"}
             </span>
           </div>
-          <div className="flex min-w-0 flex-wrap gap-2 text-xs">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
+            <button
+              type="button"
+              onClick={() => setView(view === "tools" ? "builder" : "tools")}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-gov-navy shadow-sm hover:bg-blue-50"
+            >
+              <LayoutGrid className="size-4" /> {view === "tools" ? "Bid Builder" : "Tools Hub"}
+            </button>
             <Stat label="Bidder" value={bidderName(state) || (state.bidderType === "jv" ? "Joint venture" : "Single firm")} />
             <Stat label="Documents" value={`${totalDocs} forms`} />
             <Stat label="Bid validity" value={`${state.validityDays || "—"} days`} />
@@ -177,6 +194,10 @@ export default function BidApp() {
         </div>
       </div>
 
+      {view === "tools" ? (
+        <ToolsHub onBack={() => setView("builder")} />
+      ) : (
+        <>
       <div className="no-print mx-auto max-w-[1600px] px-4 pt-4 sm:px-6">
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm">
           {pkg.map((e, i) => (
@@ -313,11 +334,13 @@ export default function BidApp() {
 
           <div id="print-root" className="overflow-x-auto rounded-2xl bg-slate-200/80 p-4 sm:p-6">
             {env.docs.map((d) => (
-              <div key={d.id} id={`doc-${d.id}`} className={clsx("scroll-mt-20", printIds && !printIds.includes(d.id) && "print:hidden", !printIds && picked.includes(d.id) && "rounded ring-2 ring-gov-navy/40 print:ring-0")}>{renderDoc(d.id, state)}</div>
+              <div key={d.id} id={`doc-${d.id}`} className={clsx("scroll-mt-20", printIds && !printIds.includes(d.id) && "print:hidden", !printIds && picked.includes(d.id) && "rounded ring-2 ring-gov-navy/40 print:ring-0")}><StampContext.Provider value={stampCtx(d.id)}>{renderDoc(d.id, state)}</StampContext.Provider></div>
             ))}
           </div>
         </section>
       </main>
+        </>
+      )}
     </div>
   );
 }

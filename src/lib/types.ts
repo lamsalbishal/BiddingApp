@@ -127,6 +127,8 @@ export interface BidState {
   jvEmail?: string;
   /** index of the partner who signs for the JV (POA holder), default lead */
   jvRep?: number;
+  /** doc ids that print the stamps of every JV partner on their signing lines */
+  jvStampDocs?: string[];
   firms: Firm[];
   govOwned: boolean;
   priceMode: "boq" | "amount";

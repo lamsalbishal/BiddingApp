@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, createContext, useContext } from "react";
 import type { ExtraStamp } from "@/lib/types";
 
 export function Page({ children, letterhead }: { children: ReactNode; letterhead?: ReactNode }) {
@@ -39,8 +39,13 @@ export function SigImg({ sig, sigScale = 100 }: { sig?: string; sigScale?: numbe
   ) : null;
 }
 
+/** Set by the page wrapper in a JV: `all` = stamps of every partner for files the user chose. */
+export const StampContext = createContext<{ jv: boolean; all: { src: string; scale: number }[] | null } | null>(null);
+
 export function StampImg({ stamp, stampScale = 100, more }: { stamp?: string; stampScale?: number; more?: ExtraStamp[] }) {
-  const all = [{ src: stamp, scale: stampScale }, ...(more ?? []).map((m) => ({ src: m.src, scale: m.scale ?? 100 }))].filter((x) => x.src);
+  const ctx = useContext(StampContext);
+  const own = [{ src: stamp, scale: stampScale }, ...(ctx?.jv ? [] : (more ?? []).map((m) => ({ src: m.src, scale: m.scale ?? 100 })))].filter((x) => x.src);
+  const all = ctx?.all ?? own;
   if (!all.length) return null;
   return (
     <div className="pointer-events-none absolute -bottom-[5mm] left-[55%] flex items-end -space-x-[6mm]">

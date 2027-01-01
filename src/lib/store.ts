@@ -22,6 +22,7 @@ const initial = (): BidState => ({
   jvPhone: "",
   jvEmail: "",
   jvRep: 0,
+  jvStampDocs: [],
   firms: [emptyFirm()],
   govOwned: false,
   priceMode: "boq",
