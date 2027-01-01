@@ -18,6 +18,7 @@ const initial = (): BidState => ({
   bidDate: today(),
   validityDays: "120",
   jvName: "",
+  jvAddress: "",
   firms: [emptyFirm()],
   govOwned: false,
   priceMode: "boq",

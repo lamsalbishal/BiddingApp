@@ -1,5 +1,5 @@
 import { BidState, Firm } from "@/lib/types";
-import { bidderName, fmtDate, lead } from "@/lib/helpers";
+import { bidderAddress, bidderName, fmtDate, lead } from "@/lib/helpers";
 import { Blank, H, Page, Row, Sign, SigImg, SigLine, StampImg } from "./ui";
 
 type P = { s: BidState };
@@ -20,7 +20,7 @@ export function Letterhead({ f, title }: { f: Firm; title?: string }) {
 }
 
 const jvLetterhead = (s: BidState) => (
-  <Letterhead f={{ ...lead(s), name: bidderName(s) }} />
+  <Letterhead f={{ ...lead(s), name: bidderName(s), address: bidderAddress(s) }} />
 );
 const head = (s: BidState) => (s.bidderType === "jv" ? jvLetterhead(s) : <Letterhead f={lead(s)} />);
 
@@ -338,7 +338,7 @@ export function Eli1({ s }: P) {
           <Row k="In case of JV, legal name of each partner" v={s.bidderType === "jv" ? s.firms.map((f) => f.name).join("\n") : ""} bold />
           <Row k="Bidder's country of constitution" v={l.country} bold />
           <Row k="Bidder's year of constitution" v={l.yearOfConstitution} bold />
-          <Row k="Bidder's legal address in country of constitution" v={l.address} bold />
+          <Row k="Bidder's legal address in country of constitution" v={bidderAddress(s)} bold />
           <Row k="Bidder's authorized representative (name, address, telephone numbers, fax numbers, e-mail address)" v={rep(l)} bold />
           <Row k="Employer SSF No.: (mandatory for Eligibility)" v={l.ssfNo} bold />
         </tbody>

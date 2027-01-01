@@ -62,7 +62,29 @@ export function StepBidder() {
           ]}
         />
         {s.bidderType === "jv" && (
-          <Field className="mt-4" label="JV name (optional)" value={s.jvName} onChange={(v) => s.set({ jvName: v })} placeholder="Auto: partner names joined" />
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <Field className="sm:col-span-2" label="JV name (optional)" value={s.jvName} onChange={(v) => s.set({ jvName: v })} placeholder="Auto: partner names joined" />
+            <label className="block sm:col-span-2">
+              <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">JV address</span>
+              <select
+                value=""
+                onChange={(e) => e.target.value && s.set({ jvAddress: e.target.value })}
+                className="mb-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              >
+                <option value="">Select partner address</option>
+                {s.firms.filter((f) => f.address.trim()).map((f, k) => (
+                  <option key={k} value={f.address}>{f.name || `Partner ${k + 1}`} — {f.address}</option>
+                ))}
+              </select>
+              <input
+                value={s.jvAddress ?? ""}
+                onChange={(e) => s.set({ jvAddress: e.target.value })}
+                placeholder="Defaults to the lead partner's address"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              />
+              <span className="mt-1 block text-xs text-slate-500">Select a partner address or type manually. Printed on the JV letterhead and ELI-1.</span>
+            </label>
+          </div>
         )}
       </Card>
       {s.firms.map((f, i) => (

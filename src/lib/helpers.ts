@@ -5,6 +5,9 @@ export const bidderName = (s: BidState) =>
     ? s.jvName.trim() || s.firms.map((f) => f.name.trim() || "—").join(" – ") + " JV"
     : s.firms[0]?.name.trim() || "";
 
+export const bidderAddress = (s: BidState) =>
+  s.bidderType === "jv" ? s.jvAddress?.trim() || s.firms[0]?.address || "" : s.firms[0]?.address || "";
+
 export const lead = (s: BidState) => s.firms[0];
 
 export const fmtDate = (iso: string) => {

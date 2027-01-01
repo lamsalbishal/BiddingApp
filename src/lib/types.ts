@@ -121,6 +121,8 @@ export interface BidState {
   bidDate: string;
   validityDays: string;
   jvName: string;
+  /** legal address of the JV; empty = use the lead partner address */
+  jvAddress?: string;
   firms: Firm[];
   govOwned: boolean;
   priceMode: "boq" | "amount";
