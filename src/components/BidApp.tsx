@@ -35,11 +35,18 @@ export default function BidApp() {
   const [stepKey, setStepKey] = useState("tender");
   const [envIdx, setEnvIdx] = useState(0);
   const [infoTab, setInfoTab] = useState<"pages" | "attach">("pages");
+  const [picked, setPicked] = useState<string[]>([]);
+  const [printIds, setPrintIds] = useState<string[] | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const { user, ready, init, logout, savedAt, error: syncError, exportBackup, importBackup } = useAuth();
   useEffect(() => { init(); }, [init]);
+  useEffect(() => {
+    const done = () => setPrintIds(null);
+    window.addEventListener("afterprint", done);
+    return () => window.removeEventListener("afterprint", done);
+  }, []);
 
   const state = useBid();
   const STEPS = state.sbd === "nq" ? ALL_STEPS.filter((x) => !["financial", "price", "technical"].includes(x.k)) : ALL_STEPS;
@@ -241,22 +248,51 @@ export default function BidApp() {
                   <button key={k} type="button" onClick={() => setInfoTab(k)} className={clsx("rounded-md px-3 py-1", infoTab === k ? "bg-white text-gov-navy shadow-sm" : "text-slate-500 hover:text-slate-800")}>{t}</button>
                 ))}
               </div>
+              {infoTab === "pages" && (
+                <div className="flex items-center gap-2 text-[11px] font-semibold">
+                  <button type="button" onClick={() => setPicked(picked.length === env.docs.length ? [] : env.docs.map((d) => d.id))} className="text-gov-navy hover:underline">
+                    {picked.length === env.docs.length ? "Clear" : "Select all"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!env.docs.some((d) => picked.includes(d.id))}
+                    onClick={() => {
+                      setPrintIds(env.docs.filter((d) => picked.includes(d.id)).map((d) => d.id));
+                      setTimeout(() => window.print(), 80);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-md bg-gov-navy px-2.5 py-1 text-white hover:bg-blue-900 disabled:opacity-40"
+                  >
+                    <Printer className="size-3" /> Print selected ({env.docs.filter((d) => picked.includes(d.id)).length})
+                  </button>
+                </div>
+              )}
             </div>
             {gaps.length > 0 && <p className="border-b border-slate-100 bg-amber-50/60 px-4 py-1.5 text-[11px] text-amber-800">Missing: {gaps.join(", ")}</p>}
             <div className="max-h-28 overflow-y-auto px-3 py-2.5">
               {infoTab === "pages" ? (
                 <div className="flex flex-wrap gap-1.5">
-                  {env.docs.map((d, n) => (
-                    <button
-                      key={d.id}
-                      type="button"
-                      title={d.title}
-                      onClick={() => document.getElementById(`doc-${d.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                      className="max-w-56 truncate rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] text-slate-700 hover:border-gov-navy hover:bg-blue-50 hover:text-gov-navy"
-                    >
-                      <span className="mr-1 text-slate-400">{n + 1}</span>{d.title}
-                    </button>
-                  ))}
+                  {env.docs.map((d, n) => {
+                    const on = picked.includes(d.id);
+                    return (
+                      <span key={d.id} className={clsx("inline-flex max-w-64 items-center gap-1.5 rounded-full border px-2 py-1 text-[11px]", on ? "border-gov-navy bg-blue-50 text-gov-navy" : "border-slate-200 bg-slate-50 text-slate-700")}>
+                        <input
+                          type="checkbox"
+                          aria-label={`Select ${d.title} for printing`}
+                          className="size-3.5 accent-gov-navy"
+                          checked={on}
+                          onChange={() => setPicked((p) => (on ? p.filter((x) => x !== d.id) : [...p, d.id]))}
+                        />
+                        <button
+                          type="button"
+                          title={d.title}
+                          onClick={() => document.getElementById(`doc-${d.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                          className="min-w-0 truncate hover:text-gov-navy"
+                        >
+                          <span className="mr-1 text-slate-400">{n + 1}</span>{d.title}
+                        </button>
+                      </span>
+                    );
+                  })}
                 </div>
               ) : (
                 <ul className="grid gap-x-6 gap-y-1 text-xs sm:grid-cols-2">
@@ -277,7 +313,7 @@ export default function BidApp() {
 
           <div id="print-root" className="overflow-x-auto rounded-2xl bg-slate-200/80 p-4 sm:p-6">
             {env.docs.map((d) => (
-              <div key={d.id} id={`doc-${d.id}`} className="scroll-mt-20">{renderDoc(d.id, state)}</div>
+              <div key={d.id} id={`doc-${d.id}`} className={clsx("scroll-mt-20", printIds && !printIds.includes(d.id) && "print:hidden", !printIds && picked.includes(d.id) && "rounded ring-2 ring-gov-navy/40 print:ring-0")}>{renderDoc(d.id, state)}</div>
             ))}
           </div>
         </section>
