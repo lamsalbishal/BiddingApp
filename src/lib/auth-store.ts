@@ -1,19 +1,20 @@
 "use client";
 import { create } from "zustand";
 import { pick, useBid } from "./store";
-import { setSecure } from "./secure-flag";
-import * as local from "./local-auth";
-import { LocalUser, Kind } from "./local-auth";
-
-const PLAIN_KEY = "biddingsite-draft-v1";
+import * as cloud from "./cloud";
+import { CloudUser, Kind } from "./cloud";
+import { firebaseConfigured } from "./firebase";
 
 interface AuthState {
-  user: LocalUser | null;
+  user: CloudUser | null;
   ready: boolean;
   savedAt: number | null;
   error: string;
   init: () => Promise<void>;
-  submit: (mode: "login" | "register", body: Record<string, string>) => Promise<boolean>;
+  configured: boolean;
+  notice: string;
+  submit: (mode: "login" | "register" | "reset", body: Record<string, string>) => Promise<boolean>;
+  google: () => Promise<boolean>;
   logout: () => Promise<void>;
   exportBackup: () => Promise<void>;
   importBackup: (text: string) => Promise<boolean>;
@@ -23,23 +24,21 @@ let unsub: (() => void) | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let paused = false;
 
-async function push(user: LocalUser, set: (p: Partial<AuthState>) => void) {
+async function push(user: CloudUser, set: (p: Partial<AuthState>) => void) {
   try {
-    await local.saveData(user.id, "draft", pick(useBid.getState()));
+    await cloud.saveData(user.id, "draft", pick(useBid.getState()));
     set({ savedAt: Date.now(), error: "" });
   } catch {
-    set({ error: "Could not save on this computer (storage full?)" });
+    set({ error: "Could not save to your account. Check your internet connection." });
   }
 }
 
-async function startSync(user: LocalUser, set: (p: Partial<AuthState>) => void) {
-  setSecure(true);
+async function startSync(user: CloudUser, set: (p: Partial<AuthState>) => void) {
   paused = true;
   try {
-    const data = await local.loadData<ReturnType<typeof pick>>(user.id, "draft");
+    const data = await cloud.loadData<ReturnType<typeof pick>>(user.id, "draft");
     if (data) useBid.getState().loadAll(data);
-    await push(user, set);
-    localStorage.removeItem(PLAIN_KEY); // no plain-text copy once encrypted
+    else await push(user, set); // first login on this account: upload what is on screen
   } finally {
     paused = false;
   }
@@ -53,24 +52,48 @@ async function startSync(user: LocalUser, set: (p: Partial<AuthState>) => void) 
 
 export const useAuth = create<AuthState>((set, get) => ({
   user: null,
+  configured: firebaseConfigured,
+  notice: "",
   ready: false,
   savedAt: null,
   error: "",
   init: async () => {
     if (get().ready) return;
-    const user = await local.restoreSession();
-    set({ user, ready: true });
-    if (user) await startSync(user, set);
+    if (!firebaseConfigured) { set({ ready: true }); return; }
+    try {
+      const user = await cloud.restoreSession();
+      set({ user, ready: true });
+      if (user) await startSync(user, set);
+    } catch (e) {
+      set({ ready: true, error: cloud.authMessage(e) });
+    }
   },
   submit: async (mode, body) => {
-    set({ error: "" });
+    set({ error: "", notice: "" });
     try {
-      const user = mode === "register" ? await local.register(body.name, body.email, body.password) : await local.login(body.email, body.password);
+      if (mode === "reset") {
+        await cloud.resetPassword(body.email);
+        set({ notice: "Password reset email sent. Check your inbox." });
+        return false; // keep the dialog open to show the notice
+      }
+      const user = mode === "register" ? await cloud.register(body.name, body.email, body.password) : await cloud.login(body.email, body.password);
       set({ user });
       await startSync(user, set);
       return true;
     } catch (e) {
-      set({ error: e instanceof Error ? e.message : "Something went wrong" });
+      set({ error: cloud.authMessage(e) });
+      return false;
+    }
+  },
+  google: async () => {
+    set({ error: "", notice: "" });
+    try {
+      const user = await cloud.loginGoogle();
+      set({ user });
+      await startSync(user, set);
+      return true;
+    } catch (e) {
+      set({ error: cloud.authMessage(e) });
       return false;
     }
   },
@@ -78,15 +101,14 @@ export const useAuth = create<AuthState>((set, get) => ({
     clearTimeout(timer);
     unsub?.();
     unsub = null;
-    local.endSession();
-    setSecure(false);
+    try { await cloud.endSession(); } catch { /* already signed out */ }
     useBid.getState().reset();
     set({ user: null, savedAt: null, error: "" });
   },
   exportBackup: async () => {
     const user = get().user;
     if (!user) return;
-    const rates = await local.loadData<unknown>(user.id, "rates");
+    const rates = await cloud.loadData<unknown>(user.id, "rates");
     const blob = new Blob([JSON.stringify({ app: "bid-desk", version: 1, draft: pick(useBid.getState()), rates })], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -99,7 +121,7 @@ export const useAuth = create<AuthState>((set, get) => ({
       const j = JSON.parse(text);
       if (j.app !== "bid-desk" || !j.draft) throw new Error();
       useBid.getState().loadAll(j.draft);
-      if (user && j.rates) await local.saveData(user.id, "rates" as Kind, j.rates);
+      if (user && j.rates) await cloud.saveData(user.id, "rates" as Kind, j.rates);
       return true;
     } catch {
       set({ error: "That file is not a Bid Desk backup." });

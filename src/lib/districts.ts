@@ -8,3 +8,14 @@ export const DISTRICTS: Record<string, string[]> = {
   "Sudurpashchim": ["Achham","Baitadi","Bajhang","Bajura","Dadeldhura","Darchula","Doti","Kailali","Kanchanpur"],
 };
 export const ALL_DISTRICTS = Object.values(DISTRICTS).flat().sort();
+
+const HERMES_SLUG: Record<string, string> = {
+  "Eastern Rukum": "rukum-east",
+  "Western Rukum": "rukum-west",
+  Nawalpur: "nawalparasi-east",
+  Parasi: "nawalparasi-west",
+};
+
+/** Page where the approved district rate book (PDF) of a district can be downloaded. */
+export const districtRateUrl = (district: string) =>
+  `https://download.hermes.com.np/district-rates/${HERMES_SLUG[district] ?? district.toLowerCase().replace(/\s+/g, "-")}/`;

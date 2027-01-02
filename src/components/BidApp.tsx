@@ -13,6 +13,9 @@ import { StepBidder, StepPrice, StepTender } from "./wizard/steps";
 import { StepContracts, StepFinancial, StepTechnical } from "./wizard/steps2";
 import { useAuth } from "@/lib/auth-store";
 import AuthModal from "./AuthModal";
+import AdBanner from "./AdBanner";
+import Paywall from "./Paywall";
+import { useAccess } from "@/lib/access";
 import ToolsHub from "./ToolsHub";
 
 const ALL_STEPS = [
@@ -43,6 +46,7 @@ export default function BidApp() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [paywall, setPaywall] = useState(false);
   const { user, ready, init, logout, savedAt, error: syncError, exportBackup, importBackup } = useAuth();
   useEffect(() => { init(); }, [init]);
   useEffect(() => {
@@ -89,10 +93,20 @@ export default function BidApp() {
   const env = pkg[Math.min(envIdx, pkg.length - 1)];
   const gaps = missing(state);
   const totalDocs = pkg.reduce((n, e) => n + e.docs.length, 0);
+  /** Print / PDF needs a login; one free print per account, then a subscription. */
+  const gatedPrint = async (before?: () => void) => {
+    if (!user) { setAuthOpen(true); return; }
+    let ok = false;
+    try { ok = await useAccess.getState().allow(user); } catch { setPaywall(false); alert("Could not check your access. Check your internet connection and try again."); return; }
+    if (!ok) { setPaywall(true); return; }
+    before?.();
+    setTimeout(() => window.print(), 80);
+  };
   const sub = [state.entity, state.ifbNo && `IFB No: ${state.ifbNo}`].filter(Boolean).join(" • ");
 
   return (
     <div className="min-h-screen bg-slate-100">
+      {paywall && <Paywall onClose={() => setPaywall(false)} />}
       {authOpen && !user && <AuthModal onClose={() => setAuthOpen(false)} />}
       {confirmReset && (
         <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
@@ -163,12 +177,14 @@ export default function BidApp() {
             <button onClick={() => setConfirmReset(true)} title="Reset" className="inline-flex items-center gap-1 rounded-lg bg-rose-600/90 px-2.5 py-1.5 text-xs font-medium hover:bg-rose-700">
               <RotateCcw className="size-3.5" />
             </button>
-            <button onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-gov-navy shadow-sm hover:bg-blue-50 sm:py-2">
+            <button onClick={() => gatedPrint()} className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-gov-navy shadow-sm hover:bg-blue-50 sm:py-2">
               <Printer className="size-4" /> Print / PDF
             </button>
           </div>
         </div>
       </header>
+
+      <AdBanner />
 
       <div className="no-print mx-auto max-w-[1600px] px-4 pt-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl bg-gradient-to-r from-gov-navy via-blue-900 to-slate-900 px-4 py-3 text-white shadow">
@@ -240,13 +256,13 @@ export default function BidApp() {
             {curKey === "technical" && <StepTechnical />}
           </div>
           <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 p-3 text-[11px] text-slate-500">
-            <span className="flex items-center gap-1"><Hourglass className="size-3" /> {user ? "Auto-saved, encrypted, on this computer" : "Saved on this device. Log in to protect it."}</span>
+            <span className="flex items-center gap-1"><Hourglass className="size-3" /> {user ? "Auto-saved to your account" : "Saved on this device only. Log in to save to your account."}</span>
             <div className="flex gap-2">
               <button disabled={step === 0} onClick={() => setStep(step - 1)} className="rounded-md px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-200 disabled:opacity-30">Back</button>
               {step < STEPS.length - 1 ? (
                 <button onClick={() => setStep(step + 1)} className="rounded-md bg-gov-navy px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-900">Next</button>
               ) : (
-                <button onClick={() => window.print()} className="inline-flex items-center gap-1 rounded-md bg-gov-navy px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-900"><Printer className="size-3.5" /> Print A4 Forms</button>
+                <button onClick={() => gatedPrint()} className="inline-flex items-center gap-1 rounded-md bg-gov-navy px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-900"><Printer className="size-3.5" /> Print A4 Forms</button>
               )}
             </div>
           </div>
@@ -277,10 +293,7 @@ export default function BidApp() {
                   <button
                     type="button"
                     disabled={!env.docs.some((d) => picked.includes(d.id))}
-                    onClick={() => {
-                      setPrintIds(env.docs.filter((d) => picked.includes(d.id)).map((d) => d.id));
-                      setTimeout(() => window.print(), 80);
-                    }}
+                    onClick={() => gatedPrint(() => setPrintIds(env.docs.filter((d) => picked.includes(d.id)).map((d) => d.id)))}
                     className="inline-flex items-center gap-1 rounded-md bg-gov-navy px-2.5 py-1 text-white hover:bg-blue-900 disabled:opacity-40"
                   >
                     <Printer className="size-3" /> Print selected ({env.docs.filter((d) => picked.includes(d.id)).length})

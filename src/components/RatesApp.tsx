@@ -2,10 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { ArrowLeft } from "lucide-react";
-import { DISTRICTS } from "@/lib/districts";
+import { ArrowLeft, ExternalLink } from "lucide-react";
+import { DISTRICTS, districtRateUrl } from "@/lib/districts";
 import { useAuth } from "@/lib/auth-store";
-import { loadData, saveData } from "@/lib/local-auth";
+import { loadData, saveData } from "@/lib/cloud";
 import { Workspace, toWorkspace, emptyWorkspace } from "@/lib/estimate";
 import RatesTab from "./estimate/RatesTab";
 import NormsTab from "./estimate/NormsTab";
@@ -61,7 +61,7 @@ export default function RatesApp() {
         <div className="mx-auto flex h-16 max-w-[1300px] items-center justify-between px-4 sm:px-6">
           <div>
             <h1 className="text-base font-bold">Rates, norms and BOQ</h1>
-            <p className="text-[11px] text-blue-200">{user ? `Encrypted on this computer for ${user.email}` : ready ? "Saved on this device, not protected. Log in from the bid page to encrypt." : ""}</p>
+            <p className="text-[11px] text-blue-200">{user ? `Saved to your account (${user.email})` : ready ? "Saved on this device only. Log in from the bid page to save to your account." : ""}</p>
           </div>
           <Link href="/" className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-gov-navy hover:bg-blue-50"><ArrowLeft className="size-4" /> Back to bid</Link>
         </div>
@@ -73,17 +73,22 @@ export default function RatesApp() {
               <button key={k} onClick={() => setTab(k)} className={clsx("rounded-lg px-4 py-2 text-sm font-medium", tab === k ? "bg-white text-gov-navy shadow-sm" : "text-slate-600 hover:text-slate-900")}>{label}</button>
             ))}
           </nav>
-          <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">District
+<div className="flex flex-wrap items-center gap-3">
+                    <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">District
             <select value={ws.district} onChange={(e) => patch({ district: e.target.value })} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal">
               {Object.entries(DISTRICTS).map(([prov, ds]) => <optgroup key={prov} label={prov}>{ds.map((d) => <option key={d}>{d}</option>)}</optgroup>)}
             </select>
           </label>
+          <a href={districtRateUrl(ws.district)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-gov-navy hover:bg-blue-100">
+            <ExternalLink className="size-3.5" /> {ws.district} district rate book (PDF)
+          </a>
+          </div>
         </div>
         {tab === "rates" && <RatesTab {...props} />}
         {tab === "norms" && <NormsTab {...props} />}
         {tab === "analysis" && <AnalysisTab {...props} selected={selNorm} />}
         {tab === "boq" && <BoqTab {...props} />}
-        <p className="text-xs text-slate-500">{lines} resource rate lines, {ws.norms.length} norms, {ws.boq.length} BOQ items. Nothing is pre-filled: enter figures from the official DOR/DUDBC norms and your district rate book.</p>
+        <p className="text-xs text-slate-500">{lines} resource rate lines, {ws.norms.length} norms, {ws.boq.length} BOQ items. Nothing is pre-filled: enter figures from the official DOR/DUDBC norms and your district rate book (use the link above for the approved rate book of the selected district).</p>
       </main>
     </div>
   );
